@@ -55,13 +55,6 @@ func WithNativeImage(nativeImage NativeImage) BuildOption {
 	}
 }
 
-func WithCustomHelpers(customHelpers []string) BuildOption {
-	return func(build Build) Build {
-		build.CustomHelpers = customHelpers
-		return build
-	}
-}
-
 func NewBuild(logger log.Logger, buildOpts ...BuildOption) Build {
 	cl := NewCertificateLoader(logger)
 
@@ -305,6 +298,10 @@ func (b *Build) contributeHelpers(context libcnb.BuildContext, depJRE libpak.Bui
 	if IsBeforeJava9(depJRE.Version) {
 		helpers = append(helpers, "security-providers-classpath-8")
 		helpers = append(helpers, "debug-8")
+		// NMT crashes Zulu and Corretto 8 at startup; as before, only Liberica enables it on Java 8
+		if strings.HasSuffix(depJRE.ID, "-bellsoft-liberica") {
+			helpers = append(helpers, "nmt")
+		}
 	} else {
 		helpers = append(helpers, "security-providers-classpath-9")
 		helpers = append(helpers, "debug-9")
