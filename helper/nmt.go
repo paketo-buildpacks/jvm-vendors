@@ -28,8 +28,7 @@ type NMT struct {
 }
 
 func (n NMT) Execute() (map[string]string, error) {
-	if !sherpa.ResolveBoolWithDefault("BPL_JAVA_NMT_ENABLED", true) {
-		n.Logger.Body("Disabling Java Native Memory Tracking")
+	if !sherpa.ResolveBoolWithDefault("BPL_JAVA_NMT_ENABLED", false) {
 		return nil, nil
 	}
 

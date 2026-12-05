@@ -42,7 +42,7 @@ api = "0.10"
     name = "BPL_HEAP_DUMP_PATH"
 
   [[metadata.configurations]]
-    default = "true"
+    default = "false"
     description = "enables Java Native Memory Tracking (NMT)"
     launch = true
     name = "BPL_JAVA_NMT_ENABLED"
