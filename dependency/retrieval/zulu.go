@@ -49,10 +49,6 @@ func generateZulu(id string, constraint cargo.ConfigMetadataDependencyConstraint
 		return nil, fmt.Errorf("skipping Azul Zulu version %s: %w", constraint.Constraint, err)
 	}
 
-	type result struct {
-		dep Dependency
-	}
-
 	platformTargets := getSupportedPlatformStackTargets()
 	ch := make(chan *Dependency, len(platformTargets))
 
@@ -61,7 +57,7 @@ func generateZulu(id string, constraint cargo.ConfigMetadataDependencyConstraint
 			azulArch := toAzulArch(pt.arch)
 
 			apiURL := fmt.Sprintf(
-				"https://api.azul.com/metadata/v1/zulu/packages/?java_version=%d&arch=%s&os=linux&java_package_type=%s&latest=true&release_status=ga&availability_status=CA&certifications=tck&page=1&page_size=100",
+				"https://api.azul.com/metadata/v1/zulu/packages/?java_version=%d&arch=%s&os=linux&java_package_type=%s&javafx_bundled=false&crac_supported=false&latest=true&release_status=ga&availability_status=CA&certifications=tck&page=1&page_size=100",
 				majorVersion,
 				azulArch,
 				imageType,
@@ -106,12 +102,7 @@ func generateZulu(id string, constraint cargo.ConfigMetadataDependencyConstraint
 				return
 			}
 
-			// Zulu republishes a Java version with a new OpenJDK build number, so
-			// keep it as build metadata rather than dropping it.
-			version := extractedVersion
-			if pkg.OpenJDKBuildNumber > 0 {
-				version = withBuildMetadata(extractedVersion, fmt.Sprintf("%d", pkg.OpenJDKBuildNumber))
-			}
+			version := azulVersion(extractedVersion, pkg.JavaVersion, pkg.OpenJDKBuildNumber)
 
 			if existingDep := findExistingDependency(existing, id, pkg.DownloadURL); existingDep != nil {
 				fmt.Printf("  Using cached metadata for %s %s %s\n", id, version, pt.target)
@@ -206,6 +197,20 @@ func findAzulPackage(packages []AzulPackage, imageType string) (AzulPackage, boo
 	}
 
 	return AzulPackage{}, false
+}
+
+// azulVersion records the update components of an Azul Java version (11.0.33.1)
+// and the OpenJDK build number as build metadata. The update is padded to two
+// components so that 11.0.33.1 build 1 (+1.0.1) sorts after 11.0.33 build 10
+// (+0.0.10).
+func azulVersion(version string, javaVersion []int, buildNumber int) string {
+	metadata := append([]int{}, javaVersion[3:]...)
+	for len(metadata) < 2 {
+		metadata = append(metadata, 0)
+	}
+	metadata = append(metadata, buildNumber)
+
+	return withBuildMetadata(version, strings.Trim(fmt.Sprint(metadata), "[]"))
 }
 
 func extractAzulVersion(javaVersion []int) string {

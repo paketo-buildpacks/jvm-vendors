@@ -217,6 +217,22 @@ func TestUnitFindAzulPackage(t *testing.T) {
 	}
 }
 
+func TestUnitAzulVersion(t *testing.T) {
+	for _, tc := range []struct {
+		javaVersion []int
+		build       int
+		want        string
+	}{
+		{[]int{11, 0, 33}, 10, "11.0.33+0.0.10"},
+		{[]int{11, 0, 33, 1}, 1, "11.0.33+1.0.1"},
+		{[]int{21, 0, 13, 0, 3}, 2, "21.0.13+0.3.2"},
+	} {
+		if got := azulVersion(extractAzulVersion(tc.javaVersion), tc.javaVersion, tc.build); got != tc.want {
+			t.Errorf("azulVersion(%v, %d) = %q, want %q", tc.javaVersion, tc.build, got, tc.want)
+		}
+	}
+}
+
 func TestUnitParseTarget(t *testing.T) {
 	for _, tc := range []struct {
 		target   string

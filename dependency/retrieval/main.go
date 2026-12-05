@@ -71,6 +71,7 @@ func getSupportedPlatformStackTargets() []PlatformStackTarget {
 // OutputMetadata represents the output JSON structure
 type OutputMetadata struct {
 	ID             string `json:"id"`
+	Name           string `json:"name,omitempty"`
 	Version        string `json:"version"`
 	URI            string `json:"uri"`
 	Checksum       string `json:"checksum"`
@@ -267,6 +268,7 @@ func convertToOutputFormat(deps []Dependency) ([]OutputMetadata, error) {
 
 		output = append(output, OutputMetadata{
 			ID:             dep.ID,
+			Name:           dep.Name,
 			Version:        dep.Version,
 			URI:            dep.URI,
 			Checksum:       dep.SHA256,

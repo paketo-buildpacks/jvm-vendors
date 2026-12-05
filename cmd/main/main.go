@@ -34,7 +34,6 @@ func main() {
 			jvmvendors.NewBuild(logger, jvmvendors.WithNativeImage(
 				jvmvendors.NativeImage{
 					BundledWithJDK: true,
-				}),
-				jvmvendors.WithCustomHelpers([]string{"nmt"})).Build),
+				})).Build),
 	)
 }

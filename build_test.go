@@ -247,6 +247,27 @@ func testBuild(t *testing.T, context spec.G, it spec.S) {
 		}))
 	})
 
+	it("contributes nmt before Java 9 for BellSoft Liberica only", func() {
+		ctx.Buildpack.Metadata["configurations"] = []map[string]any{
+			{"name": "BP_JVM_VENDORS", "default": "bellsoft-liberica,corretto"},
+			{"name": "BP_JVM_VENDOR", "default": "bellsoft-liberica"},
+		}
+		ctx.Plan.Entries = append(ctx.Plan.Entries, libcnb.BuildpackPlanEntry{Name: "jre", Metadata: LaunchContribution})
+		ctx.Buildpack.Metadata["dependencies"] = []map[string]any{
+			{
+				"id":      "jre-bellsoft-liberica",
+				"version": "8.0.0",
+				"stacks":  []any{"test-stack-id"},
+			},
+		}
+		ctx.StackID = "test-stack-id" //nolint:staticcheck
+
+		contributors, err := jvmvendors.NewBuild(log.NewPaketoLogger(io.Discard)).Build(ctx, &result)
+		Expect(err).NotTo(HaveOccurred())
+
+		Expect(contributors[1].(libpak.HelperLayerContributor).Names).To(ContainElement("nmt"))
+	})
+
 	it("contributes security-providers-classpath-9 after Java 9", func() {
 		ctx.Plan.Entries = append(ctx.Plan.Entries, libcnb.BuildpackPlanEntry{Name: "jre", Metadata: LaunchContribution})
 		ctx.Buildpack.Metadata["dependencies"] = []map[string]any{
