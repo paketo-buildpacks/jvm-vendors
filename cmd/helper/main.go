@@ -29,19 +29,12 @@ import (
 	"github.com/paketo-buildpacks/jvm-vendors/helper"
 )
 
-// launchLogger prints body lines unstyled, like the helpers of the vendor buildpacks did.
-type launchLogger struct{ log.PaketoLogger }
-
-func (launchLogger) Body(a ...interface{}) { fmt.Println(a...) }
-
-func (launchLogger) Bodyf(format string, a ...interface{}) { fmt.Printf(format+"\n", a...) }
-
 func main() {
 	sherpa.Execute(func() error {
 		var (
 			err error
 
-			l = launchLogger{log.NewPaketoLogger(os.Stdout)}
+			l = log.NewPaketoLogger(os.Stdout)
 
 			cl = jvmvendors.NewCertificateLoader(l)
 
