@@ -2244,19 +2244,6 @@ api = "0.10"
 
   [[metadata.dependencies]]
     arch = "amd64"
-    checksum = "b72866dd483c87f0b26e7bb290f8c61d0e4471a37acc3fa34d93484b14cb8ccb"
-    cpe = "cpe:2.3:a:oracle:jdk:17.0.21.1:*:*:*:*:*:*:*"
-    id = "jdk-sap-machine"
-    name = "SapMachine JDK"
-    os = "linux"
-    purl = "pkg:generic/sap-machine-jdk@17.0.21.1?arch=amd64"
-    source = "https://api.github.com/repos/SAP/SapMachine/tarball/sapmachine-17.0.21.1"
-    source-checksum = "2dea960c4343dad611cce376c60d73bdd44e5083f7cd1005c5ca4fdd4cf6e051"
-    uri = "https://github.com/SAP/SapMachine/releases/download/sapmachine-17.0.21.1/sapmachine-jdk-17.0.21.1_linux-x64_bin.tar.gz"
-    version = "17.0.21+1"
-
-  [[metadata.dependencies]]
-    arch = "amd64"
     checksum = "bab2aa98d3f4ca15646a2ee0923b12b9b129e753dfd83c821f972f65a6e2c66c"
     cpe = "cpe:2.3:a:oracle:jdk:21.0.13.1:*:*:*:*:*:*:*"
     id = "jdk-sap-machine"
@@ -2332,19 +2319,6 @@ api = "0.10"
     source-checksum = "fda9bd30c1cdebabce51096e68e71278a6453e23143adc5c28c2f9385341e2e4"
     uri = "https://github.com/SAP/SapMachine/releases/download/sapmachine-27.0.1.1/sapmachine-jdk-27.0.1.1_linux-aarch64_bin.tar.gz"
     version = "27.0.1+1"
-
-  [[metadata.dependencies]]
-    arch = "amd64"
-    checksum = "99466735546afbcf7aabdea6e2a6b7bcd0a9150f7418babd0d2b73d70a2ef54c"
-    cpe = "cpe:2.3:a:oracle:jdk:17.0.21.1:*:*:*:*:*:*:*"
-    id = "jre-sap-machine"
-    name = "SapMachine JRE"
-    os = "linux"
-    purl = "pkg:generic/sap-machine-jre@17.0.21.1?arch=amd64"
-    source = "https://api.github.com/repos/SAP/SapMachine/tarball/sapmachine-17.0.21.1"
-    source-checksum = "2dea960c4343dad611cce376c60d73bdd44e5083f7cd1005c5ca4fdd4cf6e051"
-    uri = "https://github.com/SAP/SapMachine/releases/download/sapmachine-17.0.21.1/sapmachine-jre-17.0.21.1_linux-x64_bin.tar.gz"
-    version = "17.0.21+1"
 
   [[metadata.dependencies]]
     arch = "amd64"
@@ -2820,11 +2794,6 @@ api = "0.10"
     patches = 1
 
   [[metadata.dependency-constraints]]
-    constraint = "^17"
-    id = "jdk-sap-machine"
-    patches = 1
-
-  [[metadata.dependency-constraints]]
     constraint = "^21"
     id = "jdk-sap-machine"
     patches = 1
@@ -2837,11 +2806,6 @@ api = "0.10"
   [[metadata.dependency-constraints]]
     constraint = "^27"
     id = "jdk-sap-machine"
-    patches = 1
-
-  [[metadata.dependency-constraints]]
-    constraint = "^17"
-    id = "jre-sap-machine"
     patches = 1
 
   [[metadata.dependency-constraints]]
