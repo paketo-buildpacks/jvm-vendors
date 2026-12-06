@@ -38,7 +38,7 @@ func (j JFR) Execute() (map[string]string, error) {
 	if argList = sherpa.GetEnvWithDefault("BPL_JFR_ARGS", ""); argList == "" {
 		argList = fmt.Sprintf("dumponexit=true,filename=%s", filepath.Join(os.TempDir(), "recording.jfr"))
 	}
-	j.Logger.Body("Enabling Java Flight Recorder with args: %s", argList)
+	j.Logger.Infof("Enabling Java Flight Recorder with args: %s", argList)
 
 	// minimum flag to enable JFR, with default config args
 	jfrConfig := fmt.Sprintf("-XX:StartFlightRecording=%s", argList)

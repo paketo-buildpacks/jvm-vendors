@@ -47,7 +47,7 @@ func (l LinkLocalDNS) Execute() (map[string]string, error) {
 		return nil, fmt.Errorf("$JAVA_SECURITY_PROPERTIES must be set")
 	}
 	if unix.Access(file, unix.W_OK) != nil {
-		l.Logger.Bodyf("WARNING: Unable to disable JVM DNS caching disabled in favor of link-local DNS caching because %s is read-only", file)
+		l.Logger.Infof("WARNING: Unable to disable JVM DNS caching disabled in favor of link-local DNS caching because %s is read-only", file)
 		return nil, nil
 	}
 
@@ -65,7 +65,7 @@ networkaddress.cache.negative.ttl=0
 		return nil, fmt.Errorf("unable to write DNS configuration to %s\n%w", file, err)
 	}
 
-	l.Logger.Body("JVM DNS caching disabled in favor of link-local DNS caching")
+	l.Logger.Info("JVM DNS caching disabled in favor of link-local DNS caching")
 
 	return nil, nil
 }

@@ -34,7 +34,7 @@ func (n NMT) Execute() (map[string]string, error) {
 
 	level := sherpa.GetEnvWithDefault("BPL_JAVA_NMT_LEVEL", "summary")
 
-	n.Logger.Body("Enabling Java Native Memory Tracking")
+	n.Logger.Info("Enabling Java Native Memory Tracking")
 
 	opts := sherpa.AppendToEnvVar("JAVA_TOOL_OPTIONS", " ", fmt.Sprintf("-XX:+UnlockDiagnosticVMOptions -XX:NativeMemoryTracking=%s -XX:+PrintNMTStatistics", level))
 

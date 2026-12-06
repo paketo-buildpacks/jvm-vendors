@@ -64,7 +64,7 @@ func (m MemoryCalculator) Execute() (map[string]string, error) {
 			return nil, fmt.Errorf("unable to convert $BPL_JVM_HEADROOM=%s to integer\n%w", s, err)
 		}
 		deprecatedHeadroom = true
-		m.Logger.Body("WARNING: BPL_JVM_HEADROOM is deprecated and will be removed, please switch to BPL_JVM_HEAD_ROOM")
+		m.Logger.Info("WARNING: BPL_JVM_HEADROOM is deprecated and will be removed, please switch to BPL_JVM_HEAD_ROOM")
 	}
 
 	if s, ok := os.LookupEnv("BPL_JVM_HEAD_ROOM"); ok {
@@ -72,7 +72,7 @@ func (m MemoryCalculator) Execute() (map[string]string, error) {
 			return nil, fmt.Errorf("unable to convert $BPL_JVM_HEAD_ROOM=%s to integer\n%w", s, err)
 		}
 		if deprecatedHeadroom {
-			m.Logger.Body("WARNING: You have set both BPL_JVM_HEAD_ROOM and BPL_JVM_HEADROOM. BPL_JVM_HEADROOM has been deprecated, so it will be ignored.")
+			m.Logger.Info("WARNING: You have set both BPL_JVM_HEAD_ROOM and BPL_JVM_HEADROOM. BPL_JVM_HEADROOM has been deprecated, so it will be ignored.")
 		}
 	}
 
@@ -146,13 +146,13 @@ func (m MemoryCalculator) Execute() (map[string]string, error) {
 
 	if totalMemory == UnsetTotalMemory {
 		if b, err := os.ReadFile(m.MemoryInfoPath); err != nil && !os.IsNotExist(err) {
-			m.Logger.Bodyf(`WARNING: failed to read %q: %s`, m.MemoryInfoPath, err)
+			m.Logger.Infof(`WARNING: failed to read %q: %s`, m.MemoryInfoPath, err)
 		} else if err == nil {
 			if mem, err := parseMemInfo(string(b)); err != nil {
-				m.Logger.Bodyf(`WARNING: failed to parse available memory from path %q: %s`, m.MemoryInfoPath, err)
+				m.Logger.Infof(`WARNING: failed to parse available memory from path %q: %s`, m.MemoryInfoPath, err)
 			} else {
-				m.Logger.Bodyf("Calculating JVM memory based on %s available memory", calc.Size{Value: mem}.String())
-				m.Logger.Body("For more information on this calculation, see https://paketo.io/docs/reference/java-reference/#memory-calculator")
+				m.Logger.Infof("Calculating JVM memory based on %s available memory", calc.Size{Value: mem}.String())
+				m.Logger.Info("For more information on this calculation, see https://paketo.io/docs/reference/java-reference/#memory-calculator")
 				totalMemory = mem
 			}
 		}
@@ -160,17 +160,17 @@ func (m MemoryCalculator) Execute() (map[string]string, error) {
 
 	switch {
 	case totalMemory == UnsetTotalMemory:
-		m.Logger.Body("WARNING: Unable to determine memory limit. Configuring JVM for 1G container.")
+		m.Logger.Info("WARNING: Unable to determine memory limit. Configuring JVM for 1G container.")
 		c.TotalMemory = calc.Size{Value: calc.Gibi}
 	case totalMemory > MaxJVMSize:
-		m.Logger.Body("WARNING: Container memory limit too large. Configuring JVM for 64T container.")
+		m.Logger.Info("WARNING: Container memory limit too large. Configuring JVM for 64T container.")
 		c.TotalMemory = calc.Size{Value: MaxJVMSize}
 	default:
 		c.TotalMemory = calc.Size{Value: totalMemory}
 	}
 
 	if c.TotalMemory.Value < calc.LowProfileThreshold {
-		m.Logger.Bodyf("WARNING: Container memory is below %s. A future release will automatically "+
+		m.Logger.Infof("WARNING: Container memory is below %s. A future release will automatically "+
 			"apply a low memory profile, which adjusts JVM memory settings for small containers. "+
 			"To opt out and retain the existing JVM memory settings, set BPL_LOW_MEMORY_PROFILE_DISABLED=true.",
 			calc.Size{Value: calc.LowProfileThreshold})
@@ -191,13 +191,13 @@ func (m MemoryCalculator) Execute() (map[string]string, error) {
 
 	mem := o.Memory
 	if mem.Heap.Provenance == calc.UserConfigured {
-		m.Logger.Body("WARNING: -Xmx is set directly in $JAVA_TOOL_OPTIONS. " +
+		m.Logger.Info("WARNING: -Xmx is set directly in $JAVA_TOOL_OPTIONS. " +
 			"This can cause memory-calculator failures or leave unused memory in the container. " +
 			"It is strongly recommended to let the calculator manage heap size.")
 	}
 
 	if mem.ReservedCodeCache.Provenance == calc.Calculated && mem.ReservedCodeCache.Value < 240*calc.Mebi {
-		m.Logger.Bodyf("WARNING: Code cache size is %s, below the default of 240M. "+
+		m.Logger.Infof("WARNING: Code cache size is %s, below the default of 240M. "+
 			"JIT compilation performance may be reduced, especially under load.", mem.ReservedCodeCache)
 	}
 
@@ -223,12 +223,12 @@ func (m MemoryCalculator) Execute() (map[string]string, error) {
 		if jvmVersion, ok := os.LookupEnv("BPI_JVM_VERSION"); ok && jvmvendors.IsJava25OrLater(jvmVersion) {
 			if !strings.Contains(opts, "-XX:+UseCompactObjectHeaders") {
 				values = append(values, "-XX:+UseCompactObjectHeaders")
-				m.Logger.Body("Enabling compact object headers for low-memory Java 25+ container")
+				m.Logger.Info("Enabling compact object headers for low-memory Java 25+ container")
 			}
 		}
 	}
 
-	m.Logger.Bodyf("Calculated JVM Memory Configuration: %s (Total Memory: %s, Thread Count: %d, Loaded Class Count: %d, Headroom: %d%%)",
+	m.Logger.Infof("Calculated JVM Memory Configuration: %s (Total Memory: %s, Thread Count: %d, Loaded Class Count: %d, Headroom: %d%%)",
 		strings.Join(calculated, " "), c.TotalMemory, o.ThreadCount.Value, c.LoadedClassCount, c.HeadRoom)
 
 	return map[string]string{"JAVA_TOOL_OPTIONS": strings.Join(values, " ")}, nil
@@ -236,14 +236,14 @@ func (m MemoryCalculator) Execute() (map[string]string, error) {
 
 func (m MemoryCalculator) getMemoryLimitFromPath(memoryLimitPath string) int64 {
 	if b, err := os.ReadFile(memoryLimitPath); err != nil && !os.IsNotExist(err) {
-		m.Logger.Bodyf("WARNING: Unable to read %s: %s", memoryLimitPath, err)
+		m.Logger.Infof("WARNING: Unable to read %s: %s", memoryLimitPath, err)
 	} else if err == nil {
 		limit := strings.TrimSpace(string(b))
 		if size, err := calc.ParseSize(limit); err != nil {
 			if limit == "max" {
 				return UnsetTotalMemory
 			}
-			m.Logger.Bodyf("WARNING: Unable to convert memory limit %q from path %q as int: %s", limit, memoryLimitPath, err)
+			m.Logger.Infof("WARNING: Unable to convert memory limit %q from path %q as int: %s", limit, memoryLimitPath, err)
 		} else {
 			return size.Value
 		}
@@ -286,7 +286,7 @@ func (m MemoryCalculator) CountAgentClasses(opts string) (int, error) {
 			if err != nil {
 				return 0, fmt.Errorf("error counting agent jar classes \n%w", err)
 			} else if skippedAgents > 0 {
-				m.Logger.Bodyf(`WARNING: could not count classes from all agent jars (skipped %d), class count and metaspace may not be sized correctly`, skippedAgents)
+				m.Logger.Infof(`WARNING: could not count classes from all agent jars (skipped %d), class count and metaspace may not be sized correctly`, skippedAgents)
 			}
 		}
 	}

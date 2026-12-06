@@ -37,7 +37,7 @@ func (d Debug8) Execute() (map[string]string, error) {
 	debugAlreadyExists := strings.Contains(opts, "-agentlib:jdwp=")
 
 	if debugAlreadyExists {
-		d.Logger.Body("Java agent 'jdwp' already configured")
+		d.Logger.Info("Java agent 'jdwp' already configured")
 		return nil, nil
 	}
 
@@ -49,7 +49,7 @@ func (d Debug8) Execute() (map[string]string, error) {
 	if suspend {
 		s = fmt.Sprintf("%s, suspended on start", s)
 	}
-	d.Logger.Body(s)
+	d.Logger.Info(s)
 
 	if suspend {
 		s = "y"

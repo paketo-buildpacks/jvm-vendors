@@ -43,7 +43,7 @@ func (d Debug9) Execute() (map[string]string, error) {
 	debugAlreadyExists := strings.Contains(opts, "-agentlib:jdwp=")
 
 	if debugAlreadyExists {
-		d.Logger.Body("Java agent 'jdwp' already configured")
+		d.Logger.Info("Java agent 'jdwp' already configured")
 		return nil, nil
 	}
 
@@ -56,7 +56,7 @@ func (d Debug9) Execute() (map[string]string, error) {
 		iPv6CheckPath = DefaultIPv6CheckPath
 	}
 	if !IPv6Enabled(iPv6CheckPath) {
-		d.Logger.Body("IPv6 does not seem to be enabled in the container, configuring debug agent with 0.0.0.0")
+		d.Logger.Info("IPv6 does not seem to be enabled in the container, configuring debug agent with 0.0.0.0")
 		host = "0.0.0.0"
 	}
 
@@ -68,7 +68,7 @@ func (d Debug9) Execute() (map[string]string, error) {
 	if suspend {
 		s = fmt.Sprintf("%s, suspended on start", s)
 	}
-	d.Logger.Body(s)
+	d.Logger.Info(s)
 
 	if suspend {
 		s = "y"
