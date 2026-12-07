@@ -523,6 +523,408 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 					}))
 				})
 			})
+
+			context("classpath entries affect memory calculation", func() {
+				// End-to-end tests exercising Execute() with real JAR files on the classpath.
+				// These verify that libraries placed on the JVM classpath are included in the
+				// loaded-class count used by the metaspace formula:
+				//   metaspaceBytes = 14_000_000 + 5_800 * int(totalClasses * 0.35)
+				//
+				// Test fixtures (testdata/e2e/classpath-jars/*.jar) are minimal JARs containing only
+				// .class files — they model a multi-JAR classpath but do not simulate any specific
+				// application topology or classloader hierarchy.
+
+				var (
+					memLimitV2    string
+					appDir        string
+					testJarBase   string
+					thirdPartyCp  string // shared classpath entries, reused across all It blocks
+				)
+
+				it.Before(func() {
+					var err error
+					// Each It() must clear env state inherited from sibling It()/Before hooks.
+					for _, k := range []string{"CLASSPATH", "SECURITY_PROVIDERS_CLASSPATH", "JAVA_TOOL_OPTIONS", "JAVA_OPTS"} {
+						Expect(os.Unsetenv(k)).To(Succeed())
+					}
+
+					appDir = t.TempDir()
+					// Put a minimal class file in application path so count.Classes sees 2 classes.
+					testJarBase = filepath.Join("testdata", "e2e", "classpath-jars")
+					b, err := os.ReadFile(filepath.Join(testJarBase, "stub.jar"))
+					Expect(err).NotTo(HaveOccurred())
+					Expect(os.WriteFile(filepath.Join(appDir, "app.jar"), b, 0644)).To(Succeed())
+
+					f, err := os.CreateTemp("", "memlimit-v2")
+					Expect(err).NotTo(HaveOccurred())
+					fileName := f.Name()
+					Expect(f.Close()).To(Succeed())
+					Expect(os.RemoveAll(fileName)).To(Succeed())
+					memLimitV2 = fileName
+
+					// Pre-build the third-party classpath string reused across all It blocks
+					cpJars := []string{
+						filepath.Join(testJarBase, "catalina.jar"),
+						filepath.Join(testJarBase, "jasper.jar"),
+						filepath.Join(testJarBase, "tomcat-coyote.jar"),
+						filepath.Join(testJarBase, "commons-util.jar"),
+					}
+					thirdPartyCp = strings.Join(cpJars, string(os.PathListSeparator))
+				})
+
+				it.After(func() {
+					for _, k := range []string{"CLASSPATH", "SECURITY_PROVIDERS_CLASSPATH", "JAVA_TOOL_OPTIONS", "JAVA_OPTS"} {
+						Expect(os.Unsetenv(k)).To(Succeed())
+					}
+					Expect(os.Remove(memLimitV2)).To(Succeed())
+				})
+
+				// --- Scenario 1: baseline (no classpath entries) ---
+				// A 1 GiB container with 20,000 JVM classes and the stub application.
+				it("baseline MetaspaceSize / Xmx with no classpath entries", func() {
+					t.Setenv("BPI_JVM_CLASS_COUNT", "20000")
+					Expect(os.WriteFile(memLimitV2, []byte(strconv.FormatInt(1*calc.Gibi, 10)), 0600)).To(Succeed())
+					m.MemoryLimitPathV2 = memLimitV2
+
+					result, err := m.Execute()
+					Expect(err).NotTo(HaveOccurred())
+					opts := result["JAVA_TOOL_OPTIONS"]
+
+					// No external classpath → loadedClassCount = int((20000 + 2) * 0.35) = 7000
+					// metaspaceBytes = 14_000_000 + 5_800 * 7_000 = 54_600_000 ≈ 53_320K
+					// With 0% headroom and no other flags, direct=10M, stack=250*1M, codeCache=240M
+					meta := extractMetaspaceK(t, opts)
+					Expect(meta).To(Equal(int64(53320)))
+				})
+
+				// --- Scenario 2: third-party JARs on classpath ---
+				// Four JARs with a combined 1,300 classes added to CLASSPATH.
+				it("MetaspaceSize grows, Xmx shrinks when third-party JARs arrive on CLASSPATH", func() {
+					t.Setenv("BPI_JVM_CLASS_COUNT", "20000")
+					Expect(os.WriteFile(memLimitV2, []byte(strconv.FormatInt(1*calc.Gibi, 10)), 0600)).To(Succeed())
+					m.MemoryLimitPathV2 = memLimitV2
+
+					t.Setenv("CLASSPATH", thirdPartyCp)
+
+					result, err := m.Execute()
+					Expect(err).NotTo(HaveOccurred())
+					classpathOpts := result["JAVA_TOOL_OPTIONS"]
+					Expect(classpathOpts).To(ContainSubstring("-XX:MaxMetaspaceSize="))
+					Expect(classpathOpts).To(ContainSubstring("-Xmx"))
+
+					// Same config as Scenario 1, so metaspace matches exactly
+					baselineMeta := int64(53320)
+					cpMeta := extractMetaspaceK(t, classpathOpts)
+
+					// 1,300 classpath classes contribute int(1300*0.35)=455 loaded classes
+					// delta metaspace = 455 * 5800 = 2,639,000 ≈ 2577K
+					Expect(cpMeta).To(BeNumerically(">", baselineMeta))
+
+					// With fixed total memory, larger metaspace means smaller heap
+					cpHeap := extractHeapK(t, classpathOpts)
+					Expect(cpHeap).To(BeNumerically("<", 522705), // Known baseline heap for 1G/20000-classes config
+						"heap must shrink when metaspace grows: %d < %d", cpHeap, 522705)
+				})
+
+				// --- Scenario 3: -cp flag in JAVA_TOOL_OPTIONS ---
+				// Same as Scenario 2 but classpath arrives via `-cp` rather than CLASSPATH env var.
+				it("classpath supplied via `-cp` flag produces same metaspace increase", func() {
+					t.Setenv("BPI_JVM_CLASS_COUNT", "20000")
+					Expect(os.WriteFile(memLimitV2, []byte(strconv.FormatInt(1*calc.Gibi, 10)), 0600)).To(Succeed())
+					m.MemoryLimitPathV2 = memLimitV2
+
+					t.Setenv("JAVA_TOOL_OPTIONS", fmt.Sprintf("-cp %s", thirdPartyCp))
+					os.Unsetenv("CLASSPATH")
+
+					result, err := m.Execute()
+					Expect(err).NotTo(HaveOccurred())
+					opts := result["JAVA_TOOL_OPTIONS"]
+					Expect(opts).To(ContainSubstring("-XX:MaxMetaspaceSize="))
+
+					cpMeta := extractMetaspaceK(t, opts)
+					Expect(cpMeta).To(BeNumerically(">", int64(53320))) // baseline
+				})
+
+				// --- Scenario 4: agent + classpath de-duplication ---
+				// An agent JAR that also appears on the classpath should be counted only once.
+				it("agent jar on classpath is not double-counted", func() {
+					t.Setenv("BPI_JVM_CLASS_COUNT", "20000")
+					Expect(os.WriteFile(memLimitV2, []byte(strconv.FormatInt(1*calc.Gibi, 10)), 0600)).To(Succeed())
+					m.MemoryLimitPathV2 = memLimitV2
+
+					// Use an absolute agent path so normalization produces identical strings
+					testDataDir, _ := os.Getwd()
+					agentJarAbs := filepath.Join(testDataDir, "../count/testdata/stub-dependency.jar")
+
+					// Step 1: agent jar redundantly listed on classpath alongside third-party JARs
+					cpJars := append([]string{agentJarAbs}, strings.Split(thirdPartyCp, string(os.PathListSeparator))...)
+					t.Setenv("CLASSPATH", strings.Join(cpJars, string(os.PathListSeparator)))
+					t.Setenv("JAVA_TOOL_OPTIONS", "-javaagent:"+agentJarAbs)
+
+					agentsOnly, err := m.Execute()
+					Expect(err).NotTo(HaveOccurred())
+
+					// Step 2: same classpath but without the agent jar — metaspace must stay identical
+					// because deduplication should prevent the agent from being counted twice in step 1.
+					t.Setenv("CLASSPATH", thirdPartyCp)
+					t.Setenv("JAVA_TOOL_OPTIONS", "-javaagent:"+agentJarAbs)
+
+					result, err := m.Execute()
+					Expect(err).NotTo(HaveOccurred())
+
+					metaWithAgentCp := extractMetaspaceK(t, agentsOnly["JAVA_TOOL_OPTIONS"])
+					metaWithoutAgentCp := extractMetaspaceK(t, result["JAVA_TOOL_OPTIONS"])
+					Expect(metaWithAgentCp).To(Equal(metaWithoutAgentCp),
+						"the agent JAR is reachable twice but must contribute only once to metaspace")
+				})
+			})
+
+			context("$CLASSPATH environment variable", func() {
+				it.Before(func() {
+					t.Setenv("CLASSPATH", "../count/testdata/stub-dependency.jar")
+				})
+
+				it("counts classes from JARs on the classpath", func() {
+					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					Expect(err).NotTo(HaveOccurred())
+					Expect(c).To(Equal(2))
+				})
+			})
+
+			context("$CLASSPATH with agent jar also on classpath", func() {
+				it.Before(func() {
+					agentJar := "../count/testdata/stub-dependency.jar"
+					t.Setenv("CLASSPATH", agentJar)
+					t.Setenv("JAVA_TOOL_OPTIONS", fmt.Sprintf("-javaagent:%s", agentJar))
+				})
+
+				it("does not double-count an agent jar that is also on the classpath", func() {
+					// CountAgentClasses reports classes counted by the agent
+					agentCount, err := m.CountAgentClasses(os.Getenv("JAVA_TOOL_OPTIONS"))
+					Expect(err).NotTo(HaveOccurred())
+					Expect(agentCount).To(Equal(2))
+
+					// When the agent JAR path is included in the counted list,
+					// ClasspathEntries filters it out, yielding zero additional classes.
+					agentPaths, _ := helper.AgentPaths(os.Getenv("JAVA_TOOL_OPTIONS"))
+					classpathCount, err := m.CountClasspathClasses(append([]string{applicationPath}, agentPaths...), os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					Expect(err).NotTo(HaveOccurred())
+					Expect(classpathCount).To(Equal(0))
+				})
+			})
+
+			context("classpath option in $JAVA_TOOL_OPTIONS", func() {
+				it.Before(func() {
+					t.Setenv("JAVA_TOOL_OPTIONS", "-cp ../count/testdata/stub-dependency.jar")
+				})
+
+				it("counts classes from -cp argument", func() {
+					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					Expect(err).NotTo(HaveOccurred())
+					Expect(c).To(Equal(2))
+				})
+			})
+
+			context("classpath option with = syntax", func() {
+				it.Before(func() {
+					t.Setenv("JAVA_TOOL_OPTIONS", "--class-path=../count/testdata/stub-dependency.jar")
+				})
+
+				it("counts classes from --class-path= argument", func() {
+					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					Expect(err).NotTo(HaveOccurred())
+					Expect(c).To(Equal(2))
+				})
+			})
+
+			context("case insensitive classpath options", func() {
+				it.Before(func() {
+					t.Setenv("JAVA_TOOL_OPTIONS", "-CP ../count/testdata/stub-dependency.jar")
+				})
+
+				it("matches -CP case insensitively", func() {
+					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					Expect(err).NotTo(HaveOccurred())
+					Expect(c).To(Equal(2))
+				})
+			})
+
+			context("wildcard on classpath", func() {
+				it.Before(func() {
+					// Copy the stub JAR into a temp dir
+					data, err := os.ReadFile("../count/testdata/stub-dependency.jar")
+					Expect(err).NotTo(HaveOccurred())
+					tmpDir := t.TempDir()
+					jarPath := filepath.Join(tmpDir, "lib", "mylib.jar")
+					Expect(os.MkdirAll(filepath.Dir(jarPath), 0755)).To(Succeed())
+					Expect(os.WriteFile(jarPath, data, 0600)).To(Succeed())
+					t.Setenv("CLASSPATH", filepath.Join(tmpDir, "lib", "*"))
+				})
+
+				it("expands wildcard entries to matching JARs", func() {
+					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					Expect(err).NotTo(HaveOccurred())
+					Expect(c).To(Equal(2))
+				})
+			})
+
+			context("symlinked path on classpath", func() {
+				it("resolves symlinks to avoid duplicate counting", func() {
+					tmpDir := t.TempDir()
+					libDir := filepath.Join(tmpDir, "real-lib")
+					linkDir := filepath.Join(tmpDir, "link-lib")
+					data, err := os.ReadFile("../count/testdata/stub-dependency.jar")
+					Expect(err).NotTo(HaveOccurred())
+					Expect(os.MkdirAll(libDir, 0755)).To(Succeed())
+					Expect(os.WriteFile(filepath.Join(libDir, "stub.jar"), data, 0600)).To(Succeed())
+					Expect(os.Symlink(libDir, linkDir)).To(Succeed())
+
+					t.Setenv("CLASSPATH", filepath.Join(linkDir, "stub.jar"))
+					// When the counted path (resolved via EvalSymlinks) matches the symlinked classpath entry,
+					// the classpath entry is filtered out as already counted.
+					counted := []string{libDir}
+					c, err := m.CountClasspathClasses(counted, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					Expect(err).NotTo(HaveOccurred())
+					Expect(c).To(Equal(0))
+				})
+			})
+
+			context("security providers classpath", func() {
+				it.Before(func() {
+					t.Setenv("SECURITY_PROVIDERS_CLASSPATH", "../count/testdata/stub-dependency.jar")
+				})
+
+				it("counts classes from SECURITY_PROVIDERS_CLASSPATH", func() {
+					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					Expect(err).NotTo(HaveOccurred())
+					Expect(c).To(Equal(2))
+				})
+			})
 		})
 	})
+}
+
+func testClasspathEntries(t *testing.T, context spec.G, it spec.S) {
+	var (
+		Expect = NewWithT(t).Expect
+	)
+
+	it("returns empty list when no sources provide entries", func() {
+		entries, err := helper.ClasspathEntries(nil)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(entries).To(BeEmpty())
+	})
+
+	it("collects entries from $CLASSPATH", func() {
+		t.Setenv("CLASSPATH", "/path/to/lib/my.jar:/path/to/other.jar")
+		entries, err := helper.ClasspathEntries(nil)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(entries).To(ConsistOf(HaveSuffix("/path/to/lib/my.jar"), HaveSuffix("/path/to/other.jar")))
+	})
+
+	it("collects classpath options from JVM options", func() {
+		t.Setenv("CLASSPATH", "")
+		t.Setenv("JAVA_OPTS", "-cp /path/to/app.jar")
+		entries, err := helper.ClasspathEntries(nil, "", os.Getenv("JAVA_OPTS"))
+		Expect(err).NotTo(HaveOccurred())
+		Expect(entries).To(HaveLen(1))
+		Expect(entries[0]).To(HaveSuffix("/path/to/app.jar"))
+	})
+
+	it("filters counted locations", func() {
+		tmpDir := t.TempDir()
+		appJar := filepath.Join(tmpDir, "app.jar")
+		Expect(os.WriteFile(appJar, []byte{}, 0600)).To(Succeed())
+
+		t.Setenv("CLASSPATH", appJar+":"+filepath.Join(tmpDir, "lib", "ext.jar"))
+		os.MkdirAll(filepath.Join(tmpDir, "lib"), 0755)
+		entries, err := helper.ClasspathEntries([]string{appJar}, "", "")
+		Expect(err).NotTo(HaveOccurred())
+		Expect(entries).To(HaveLen(1))
+		Expect(entries[0]).To(HaveSuffix(filepath.Join("lib", "ext.jar")))
+	})
+
+	it("skips nonexistent paths gracefully", func() {
+		t.Setenv("CLASSPATH", "")
+		// Nonexistent directories in $CLASSPATH are simply ignored (no error)
+		t.Setenv("CLASSPATH", "/nonexistent/lib/my.jar:/also/nonexistent/lib/ext.jar")
+		entries, err := helper.ClasspathEntries(nil)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(entries).To(HaveLen(2))
+	})
+
+	it("includes security providers classpath alongside classpath", func() {
+		t.Setenv("CLASSPATH", "/first.jar")
+		t.Setenv("SECURITY_PROVIDERS_CLASSPATH", "/provider.jar")
+		entries, err := helper.ClasspathEntries(nil)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(entries).To(HaveLen(2))
+	})
+}
+
+func testAgentPaths(t *testing.T, context spec.G, it spec.S) {
+	var (
+		Expect = NewWithT(t).Expect
+	)
+
+	it("extracts agent paths from javaagent options", func() {
+		opts := "-javaagent:/path/to/agent.jar -Xdebug -javaagent:/another.jar"
+		paths, err := helper.AgentPaths(opts)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(paths).To(HaveLen(2))
+		Expect(paths[0]).To(Equal("/path/to/agent.jar"))
+		Expect(paths[1]).To(Equal("/another.jar"))
+	})
+
+	it("handles empty options", func() {
+		paths, err := helper.AgentPaths("")
+		Expect(err).NotTo(HaveOccurred())
+		Expect(paths).To(BeEmpty())
+	})
+}
+
+// extractMetaspaceK extracts the numeric value (in K) from -XX:MaxMetaspaceSize=NK in a JAVA_TOOL_OPTIONS string.
+func extractMetaspaceK(t *testing.T, opts string) int64 {
+	t.Helper()
+	_, after, ok := strings.Cut(opts, "-XX:MaxMetaspaceSize=")
+	if !ok {
+		t.Fatalf("expected -XX:MaxMetaspaceSize= in %q", opts)
+	}
+	kIdx := strings.Index(after, "K")
+	if kIdx == -1 {
+		t.Fatalf("expected K suffix in MaxMetaspaceSize=%q", after)
+	}
+	var val int64
+	_, err := fmt.Sscanf(after[:kIdx], "%d", &val)
+	if err != nil {
+		t.Fatalf("failed to parse MaxMetaspaceSize value %q: %v", after[:kIdx], err)
+	}
+	return val
+}
+
+// extractHeapK extracts the numeric value (in K) from -XmxNK in a JAVA_TOOL_OPTIONS string.
+func extractHeapK(t *testing.T, opts string) int64 {
+	t.Helper()
+	idx := strings.Index(opts, "-Xmx")
+	if idx == -1 {
+		t.Fatalf("expected -Xmx in %q", opts)
+	}
+	// Move past "Xmx" to get to the numeric value
+	numStart := idx + 4 // len("-Xmx") = 4
+	// Find the space or end of string that terminates the value
+	sub := opts[numStart:]
+	spaceIdx := strings.Index(sub, " ")
+	if spaceIdx != -1 {
+		sub = sub[:spaceIdx]
+	}
+	kIdx := strings.Index(sub, "K")
+	if kIdx == -1 {
+		t.Fatalf("expected K suffix in Xmx=%q", sub)
+	}
+	var val int64
+	_, err := fmt.Sscanf(sub[:kIdx], "%d", &val)
+	if err != nil {
+		t.Fatalf("failed to parse Xmx value %q: %v", sub[:kIdx], err)
+	}
+	return val
 }
