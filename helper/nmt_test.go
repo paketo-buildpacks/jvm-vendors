@@ -34,6 +34,10 @@ func testNMT(t *testing.T, context spec.G, it spec.S) {
 		n = helper.NMT{Logger: log.NewPaketoLogger(io.Discard)}
 	)
 
+	it("returns if $BPL_JAVA_NMT_ENABLED is not set", func() {
+		Expect(n.Execute()).To(BeNil())
+	})
+
 	it("returns if $BPL_JAVA_NMT_ENABLED is set to false", func() {
 		t.Setenv("BPL_JAVA_NMT_ENABLED", "false")
 		Expect(n.Execute()).To(BeNil())

@@ -64,7 +64,7 @@ func (a JVMHeapDump) Execute() (map[string]string, error) {
 		}
 
 		if !found {
-			a.Logger.Body("Enabling HeapDumpOnOutOfMemoryError")
+			a.Logger.Info("Enabling HeapDumpOnOutOfMemoryError")
 			values = append(values, "-XX:+HeapDumpOnOutOfMemoryError")
 		}
 
@@ -77,7 +77,7 @@ func (a JVMHeapDump) Execute() (map[string]string, error) {
 		}
 
 		if !found {
-			a.Logger.Body("Setting HeapDumpPath to %s", heapDumpPath)
+			a.Logger.Infof("Setting HeapDumpPath to %s", heapDumpPath)
 			values = append(values, fmt.Sprintf("-XX:HeapDumpPath=%s", heapDumpPath))
 		}
 	}

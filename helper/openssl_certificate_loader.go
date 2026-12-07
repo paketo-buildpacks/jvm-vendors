@@ -36,7 +36,7 @@ type OpenSSLCertificateLoader struct {
 }
 
 func (o OpenSSLCertificateLoader) prepareTempTrustStore(trustStore, tempTrustStore string) (map[string]string, error) {
-	o.Logger.Bodyf("Using readonly truststore: %s", tempTrustStore)
+	o.Logger.Infof("Using readonly truststore: %s", tempTrustStore)
 
 	trustStoreFile, err := os.Open(trustStore)
 	if err != nil {
@@ -50,7 +50,7 @@ func (o OpenSSLCertificateLoader) prepareTempTrustStore(trustStore, tempTrustSto
 	}
 
 	opts := sherpa.AppendToEnvVar("JAVA_TOOL_OPTIONS", " ", fmt.Sprintf("-Djavax.net.ssl.trustStore=%s", tempTrustStore))
-	o.Logger.Bodyf("changed JAVA_TOOL_OPTIONS: '%s'", opts)
+	o.Logger.Infof("changed JAVA_TOOL_OPTIONS: '%s'", opts)
 
 	return map[string]string{"JAVA_TOOL_OPTIONS": opts}, nil
 }
@@ -67,8 +67,8 @@ func (o OpenSSLCertificateLoader) Execute() (map[string]string, error) {
 	if !trustStoreWriteable {
 		tmpOpts, err := o.prepareTempTrustStore(trustStore, TmpTrustStore)
 		if err != nil {
-			o.Logger.Body("Warning: import of certificates into Java Truststore will be skipped, because the JVM directory is read-only and creating a writable copy failed: ", err.Error())
-			o.Logger.Body("If you need the certificates, please provide a writable temporary directory, e.g. by mounting an empty ephemeral volume. Otherwise you can ignore this message.")
+			o.Logger.Info("Warning: import of certificates into Java Truststore will be skipped, because the JVM directory is read-only and creating a writable copy failed: ", err.Error())
+			o.Logger.Info("If you need the certificates, please provide a writable temporary directory, e.g. by mounting an empty ephemeral volume. Otherwise you can ignore this message.")
 			return nil, nil
 		}
 		trustStore = TmpTrustStore
