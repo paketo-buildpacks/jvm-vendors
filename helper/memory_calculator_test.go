@@ -544,7 +544,7 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 				it.Before(func() {
 					var err error
 					// Each It() must clear env state inherited from sibling It()/Before hooks.
-					for _, k := range []string{"CLASSPATH", "SECURITY_PROVIDERS_CLASSPATH", "JAVA_TOOL_OPTIONS", "JAVA_OPTS"} {
+					for _, k := range []string{"CLASSPATH", "SECURITY_PROVIDERS_CLASSPATH", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS"} {
 						Expect(os.Unsetenv(k)).To(Succeed())
 					}
 
@@ -573,7 +573,7 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 				})
 
 				it.After(func() {
-					for _, k := range []string{"CLASSPATH", "SECURITY_PROVIDERS_CLASSPATH", "JAVA_TOOL_OPTIONS", "JAVA_OPTS"} {
+					for _, k := range []string{"CLASSPATH", "SECURITY_PROVIDERS_CLASSPATH", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS"} {
 						Expect(os.Unsetenv(k)).To(Succeed())
 					}
 					Expect(os.Remove(memLimitV2)).To(Succeed())
@@ -626,14 +626,14 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 						"heap must shrink when metaspace grows: %d < %d", cpHeap, 522705)
 				})
 
-				// --- Scenario 3: -cp flag in JAVA_TOOL_OPTIONS ---
+				// --- Scenario 3: -cp flag in JDK_JAVA_OPTIONS ---
 				// Same as Scenario 2 but classpath arrives via `-cp` rather than CLASSPATH env var.
 				it("classpath supplied via `-cp` flag produces same metaspace increase", func() {
 					t.Setenv("BPI_JVM_CLASS_COUNT", "20000")
 					Expect(os.WriteFile(memLimitV2, []byte(strconv.FormatInt(1*calc.Gibi, 10)), 0600)).To(Succeed())
 					m.MemoryLimitPathV2 = memLimitV2
 
-					t.Setenv("JAVA_TOOL_OPTIONS", fmt.Sprintf("-cp %s", thirdPartyCp))
+					t.Setenv("JDK_JAVA_OPTIONS", fmt.Sprintf("-cp %s", thirdPartyCp))
 					os.Unsetenv("CLASSPATH")
 
 					result, err := m.Execute()
@@ -685,7 +685,7 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 				})
 
 				it("counts classes from JARs on the classpath", func() {
-					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JDK_JAVA_OPTIONS"))
 					Expect(err).NotTo(HaveOccurred())
 					Expect(c).To(Equal(2))
 				})
@@ -707,31 +707,43 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 					// When the agent JAR path is included in the counted list,
 					// ClasspathEntries filters it out, yielding zero additional classes.
 					agentPaths, _ := helper.AgentPaths(os.Getenv("JAVA_TOOL_OPTIONS"))
-					classpathCount, err := m.CountClasspathClasses(append([]string{applicationPath}, agentPaths...), os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					classpathCount, err := m.CountClasspathClasses(append([]string{applicationPath}, agentPaths...), os.Getenv("JDK_JAVA_OPTIONS"))
 					Expect(err).NotTo(HaveOccurred())
 					Expect(classpathCount).To(Equal(0))
 				})
 			})
 
-			context("classpath option in $JAVA_TOOL_OPTIONS", func() {
+			context("classpath option in $JDK_JAVA_OPTIONS", func() {
 				it.Before(func() {
-					t.Setenv("JAVA_TOOL_OPTIONS", "-cp ../count/testdata/stub-dependency.jar")
+					t.Setenv("JDK_JAVA_OPTIONS", "-cp ../count/testdata/stub-dependency.jar")
 				})
 
 				it("counts classes from -cp argument", func() {
-					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JDK_JAVA_OPTIONS"))
 					Expect(err).NotTo(HaveOccurred())
 					Expect(c).To(Equal(2))
 				})
 			})
 
+			context("unparsable $JDK_JAVA_OPTIONS", func() {
+				it("warns instead of failing the launch", func() {
+					var logOutput strings.Builder
+					m.Logger = log.NewPaketoLogger(&logOutput)
+
+					c, err := m.CountClasspathClasses([]string{applicationPath}, `-Dgreeting="hello`)
+					Expect(err).NotTo(HaveOccurred())
+					Expect(c).To(Equal(0))
+					Expect(logOutput.String()).To(ContainSubstring("WARNING: unable to determine the classpath entries"))
+				})
+			})
+
 			context("classpath option with = syntax", func() {
 				it.Before(func() {
-					t.Setenv("JAVA_TOOL_OPTIONS", "--class-path=../count/testdata/stub-dependency.jar")
+					t.Setenv("JDK_JAVA_OPTIONS", "--class-path=../count/testdata/stub-dependency.jar")
 				})
 
 				it("counts classes from --class-path= argument", func() {
-					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JDK_JAVA_OPTIONS"))
 					Expect(err).NotTo(HaveOccurred())
 					Expect(c).To(Equal(2))
 				})
@@ -739,11 +751,11 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 
 			context("case insensitive classpath options", func() {
 				it.Before(func() {
-					t.Setenv("JAVA_TOOL_OPTIONS", "-CP ../count/testdata/stub-dependency.jar")
+					t.Setenv("JDK_JAVA_OPTIONS", "-CP ../count/testdata/stub-dependency.jar")
 				})
 
 				it("matches -CP case insensitively", func() {
-					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JDK_JAVA_OPTIONS"))
 					Expect(err).NotTo(HaveOccurred())
 					Expect(c).To(Equal(2))
 				})
@@ -762,7 +774,7 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 				})
 
 				it("expands wildcard entries to matching JARs", func() {
-					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JDK_JAVA_OPTIONS"))
 					Expect(err).NotTo(HaveOccurred())
 					Expect(c).To(Equal(2))
 				})
@@ -783,7 +795,7 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 					// When the counted path (resolved via EvalSymlinks) matches the symlinked classpath entry,
 					// the classpath entry is filtered out as already counted.
 					counted := []string{libDir}
-					c, err := m.CountClasspathClasses(counted, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					c, err := m.CountClasspathClasses(counted, os.Getenv("JDK_JAVA_OPTIONS"))
 					Expect(err).NotTo(HaveOccurred())
 					Expect(c).To(Equal(0))
 				})
@@ -795,7 +807,7 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 				})
 
 				it("counts classes from SECURITY_PROVIDERS_CLASSPATH", func() {
-					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JAVA_TOOL_OPTIONS"), os.Getenv("JAVA_OPTS"))
+					c, err := m.CountClasspathClasses([]string{applicationPath}, os.Getenv("JDK_JAVA_OPTIONS"))
 					Expect(err).NotTo(HaveOccurred())
 					Expect(c).To(Equal(2))
 				})
@@ -824,8 +836,8 @@ func testClasspathEntries(t *testing.T, context spec.G, it spec.S) {
 
 	it("collects classpath options from JVM options", func() {
 		t.Setenv("CLASSPATH", "")
-		t.Setenv("JAVA_OPTS", "-cp /path/to/app.jar")
-		entries, err := helper.ClasspathEntries(nil, "", os.Getenv("JAVA_OPTS"))
+		t.Setenv("JDK_JAVA_OPTIONS", "-cp /path/to/app.jar")
+		entries, err := helper.ClasspathEntries(nil, os.Getenv("JDK_JAVA_OPTIONS"))
 		Expect(err).NotTo(HaveOccurred())
 		Expect(entries).To(HaveLen(1))
 		Expect(entries[0]).To(HaveSuffix("/path/to/app.jar"))
