@@ -19,6 +19,7 @@ package helper_test
 import (
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -530,15 +531,14 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 				// loaded-class count used by the metaspace formula:
 				//   metaspaceBytes = 14_000_000 + 5_800 * int(totalClasses * 0.35)
 				//
-				// Test fixtures (testdata/e2e/classpath-jars/*.jar) are minimal JARs containing only
-				// .class files — they model a multi-JAR classpath but do not simulate any specific
-				// application topology or classloader hierarchy.
+				// The classpath JARs are Tomcat libraries downloaded from Maven Central — they model a
+				// multi-JAR classpath but do not simulate any specific application topology or
+				// classloader hierarchy.
 
 				var (
-					memLimitV2    string
-					appDir        string
-					testJarBase   string
-					thirdPartyCp  string // shared classpath entries, reused across all It blocks
+					memLimitV2   string
+					appDir       string
+					thirdPartyCp string // shared classpath entries, reused across all It blocks
 				)
 
 				it.Before(func() {
@@ -550,8 +550,7 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 
 					appDir = t.TempDir()
 					// Put a minimal class file in application path so count.Classes sees 2 classes.
-					testJarBase = filepath.Join("testdata", "e2e", "classpath-jars")
-					b, err := os.ReadFile(filepath.Join(testJarBase, "stub.jar"))
+					b, err := os.ReadFile(filepath.Join("../count/testdata", "stub-dependency.jar"))
 					Expect(err).NotTo(HaveOccurred())
 					Expect(os.WriteFile(filepath.Join(appDir, "app.jar"), b, 0644)).To(Succeed())
 
@@ -564,10 +563,10 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 
 					// Pre-build the third-party classpath string reused across all It blocks
 					cpJars := []string{
-						filepath.Join(testJarBase, "catalina.jar"),
-						filepath.Join(testJarBase, "jasper.jar"),
-						filepath.Join(testJarBase, "tomcat-coyote.jar"),
-						filepath.Join(testJarBase, "commons-util.jar"),
+						mavenCentralJar(t, "org/apache/tomcat/tomcat-catalina/10.1.34/tomcat-catalina-10.1.34.jar"),
+						mavenCentralJar(t, "org/apache/tomcat/tomcat-jasper/10.1.34/tomcat-jasper-10.1.34.jar"),
+						mavenCentralJar(t, "org/apache/tomcat/tomcat-coyote/10.1.34/tomcat-coyote-10.1.34.jar"),
+						mavenCentralJar(t, "org/apache/tomcat/tomcat-util/10.1.34/tomcat-util-10.1.34.jar"),
 					}
 					thirdPartyCp = strings.Join(cpJars, string(os.PathListSeparator))
 				})
@@ -598,7 +597,7 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 				})
 
 				// --- Scenario 2: third-party JARs on classpath ---
-				// Four JARs with a combined 1,300 classes added to CLASSPATH.
+				// Four Tomcat JARs added to CLASSPATH.
 				it("MetaspaceSize grows, Xmx shrinks when third-party JARs arrive on CLASSPATH", func() {
 					t.Setenv("BPI_JVM_CLASS_COUNT", "20000")
 					Expect(os.WriteFile(memLimitV2, []byte(strconv.FormatInt(1*calc.Gibi, 10)), 0600)).To(Succeed())
@@ -616,8 +615,7 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 					baselineMeta := int64(53320)
 					cpMeta := extractMetaspaceK(t, classpathOpts)
 
-					// 1,300 classpath classes contribute int(1300*0.35)=455 loaded classes
-					// delta metaspace = 455 * 5800 = 2,639,000 ≈ 2577K
+					// every classpath class adds 0.35 loaded classes, i.e. 2030 bytes of metaspace
 					Expect(cpMeta).To(BeNumerically(">", baselineMeta))
 
 					// With fixed total memory, larger metaspace means smaller heap
@@ -893,6 +891,48 @@ func testAgentPaths(t *testing.T, context spec.G, it spec.S) {
 		Expect(err).NotTo(HaveOccurred())
 		Expect(paths).To(BeEmpty())
 	})
+}
+
+// mavenCentralJar returns the path of a JAR downloaded from Maven Central, which is kept in the
+// temporary directory of the machine so that it is downloaded only once.
+func mavenCentralJar(t *testing.T, path string) string {
+	t.Helper()
+
+	dir := filepath.Join(os.TempDir(), "jvm-vendors-test-jars")
+	file := filepath.Join(dir, filepath.Base(path))
+	if _, err := os.Stat(file); err == nil {
+		return file
+	}
+
+	resp, err := http.Get("https://repo1.maven.org/maven2/" + path)
+	if err != nil {
+		t.Fatalf("unable to download %s: %v", path, err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("unable to download %s: %s", path, resp.Status)
+	}
+
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		t.Fatalf("unable to create %s: %v", dir, err)
+	}
+	// download to a temporary name, so that an interrupted download is never taken for the JAR
+	tmp, err := os.CreateTemp(dir, "download-")
+	if err != nil {
+		t.Fatalf("unable to create file in %s: %v", dir, err)
+	}
+	_, err = io.Copy(tmp, resp.Body)
+	if closeErr := tmp.Close(); err == nil {
+		err = closeErr
+	}
+	if err == nil {
+		err = os.Rename(tmp.Name(), file)
+	}
+	if err != nil {
+		t.Fatalf("unable to store %s: %v", file, err)
+	}
+
+	return file
 }
 
 // extractMetaspaceK extracts the numeric value (in K) from -XX:MaxMetaspaceSize=NK in a JAVA_TOOL_OPTIONS string.
