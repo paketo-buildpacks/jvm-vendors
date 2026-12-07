@@ -39,5 +39,7 @@ func TestUnit(t *testing.T) {
 	suite("JMX", testJMX)
 	suite("NMT", testNMT)
 	suite("JFR", testJFR)
+	suite("ClasspathEntries", testClasspathEntries)
+	suite("AgentPaths", testAgentPaths)
 	suite.Run(t)
 }
