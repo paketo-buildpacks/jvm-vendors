@@ -44,7 +44,6 @@ const (
 	DefaultMemoryInfoPath    = "/proc/meminfo"
 	MaxJVMSize               = 64 * calc.Tebi
 	UnsetTotalMemory         = int64(9_223_372_036_854_771_712)
-	DefaultThreadCount       = 250
 )
 
 // isClasspathOption reports whether the given option places libraries on
@@ -142,7 +141,8 @@ func (m MemoryCalculator) Execute() (map[string]string, error) {
 		}
 
 		// the application path and the agent JARs are counted elsewhere, so look at both of them
-		classpathClassCount, err := m.CountClasspathClasses(append([]string{appPath}, agentPaths...), opts, os.Getenv("JAVA_OPTS"))
+		// the JVM rejects a classpath option in $JAVA_TOOL_OPTIONS, only $JDK_JAVA_OPTIONS can hold one
+		classpathClassCount, err := m.CountClasspathClasses(append([]string{appPath}, agentPaths...), os.Getenv("JDK_JAVA_OPTIONS"))
 		if err != nil {
 			return nil, err
 		}
@@ -326,7 +326,9 @@ func (m MemoryCalculator) countAgentClasses(opts string) (int, []string, error) 
 func (m MemoryCalculator) CountClasspathClasses(counted []string, jvmOptions ...string) (int, error) {
 	entries, err := ClasspathEntries(counted, jvmOptions...)
 	if err != nil {
-		return 0, err
+		// the JVM may still accept what could not be parsed here, so do not stop the launch
+		m.Logger.Infof(`WARNING: unable to determine the classpath entries, class count and metaspace may not be sized correctly: %s`, err)
+		return 0, nil
 	}
 
 	if len(entries) == 0 {
