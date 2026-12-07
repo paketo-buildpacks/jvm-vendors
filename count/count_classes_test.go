@@ -80,3 +80,74 @@ func testCountClasses(t *testing.T, context spec.G, it spec.S) {
 		Expect(count.Classes(path)).To(Equal(0))
 	})
 }
+
+func testJarExtensions(t *testing.T, context spec.G, it spec.S) {
+	var (
+		Expect = NewWithT(t).Expect
+	)
+
+	it("recognizes lowercase .jar extension", func() {
+		Expect(count.IsJar("dependency.jar")).To(BeTrue())
+	})
+
+	it("recognizes uppercase .JAR extension", func() {
+		Expect(count.IsJar("dependency.JAR")).To(BeTrue())
+	})
+
+	it("rejects non-JAR names", func() {
+		Expect(count.IsJar("archive.zip")).To(BeFalse())
+		Expect(count.IsJar("file.class")).To(BeFalse())
+		Expect(count.IsJar(".jar.bak")).To(BeFalse())
+	})
+}
+
+func testCountClasspathJars(t *testing.T, context spec.G, it spec.S) {
+	var (
+		Expect = NewWithT(t).Expect
+
+		path string
+	)
+
+	it.Before(func() {
+		path = t.TempDir()
+	})
+
+	it.After(func() {
+		Expect(os.RemoveAll(path)).To(Succeed())
+	})
+
+	it("counts classes in a JAR with lowercase .jar extension found by wildcard", func() {
+		jarPath := filepath.Join(path, "stub.jar")
+		data, err := os.ReadFile(filepath.Join("testdata", "stub-dependency.jar"))
+		Expect(err).NotTo(HaveOccurred())
+		Expect(os.WriteFile(jarPath, data, 0600)).To(Succeed())
+
+		c, err := count.JarClasses(path)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(c).To(Equal(2))
+	})
+
+	it("counts classes in a JAR with uppercase .JAR extension found by wildcard", func() {
+		jarPath := filepath.Join(path, "stub.JAR")
+		data, err := os.ReadFile(filepath.Join("testdata", "stub-dependency.jar"))
+		Expect(err).NotTo(HaveOccurred())
+		Expect(os.WriteFile(jarPath, data, 0600)).To(Succeed())
+
+		c, err := count.JarClasses(path)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(c).To(Equal(2))
+	})
+
+	it("counts classes of both lowercase and uppercase JARs in same directory", func() {
+		lowerPath := filepath.Join(path, "lower.jar")
+		upperPath := filepath.Join(path, "upper.JAR")
+		data, err := os.ReadFile(filepath.Join("testdata", "stub-dependency.jar"))
+		Expect(err).NotTo(HaveOccurred())
+		Expect(os.WriteFile(lowerPath, data, 0600)).To(Succeed())
+		Expect(os.WriteFile(upperPath, data, 0600)).To(Succeed())
+
+		c, err := count.JarClasses(path)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(c).To(Equal(4))
+	})
+}
