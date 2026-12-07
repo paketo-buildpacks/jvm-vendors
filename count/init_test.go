@@ -26,5 +26,7 @@ import (
 func TestUnit(t *testing.T) {
 	suite := spec.New("jvm-vendors/count", spec.Report(report.Terminal{}))
 	suite("CountClasses", testCountClasses)
+	suite("JarExtensions", testJarExtensions)
+	suite("CountClasspathJars", testCountClasspathJars)
 	suite.Run(t)
 }
