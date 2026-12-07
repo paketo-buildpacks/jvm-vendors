@@ -56,7 +56,7 @@ func WithNativeImage(nativeImage NativeImage) BuildOption {
 }
 
 func NewBuild(logger log.Logger, buildOpts ...BuildOption) Build {
-	cl := NewCertificateLoader(logger)
+	cl := NewCertificateLoader(logger.BodyWriter())
 
 	build := Build{
 		Logger:        logger,

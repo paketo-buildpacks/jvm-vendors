@@ -28,8 +28,6 @@ import (
 	"github.com/sclevine/spec"
 	"software.sslmate.com/src/go-pkcs12"
 
-	"github.com/paketo-buildpacks/libpak/v2/log"
-
 	jvmvendors "github.com/paketo-buildpacks/jvm-vendors"
 	"github.com/paketo-buildpacks/jvm-vendors/internal"
 )
@@ -41,7 +39,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 
 	context("certificate sources", func() {
 		it("returns default sources", func() {
-			c := jvmvendors.NewCertificateLoader(log.NewDiscardLogger())
+			c := jvmvendors.NewCertificateLoader(io.Discard)
 
 			Expect(c.CertFile).To(Equal(jvmvendors.DefaultCertFile))
 			Expect(c.CertDirs).To(BeNil())
@@ -53,7 +51,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 			})
 
 			it("returns configured file", func() {
-				c := jvmvendors.NewCertificateLoader(log.NewDiscardLogger())
+				c := jvmvendors.NewCertificateLoader(io.Discard)
 
 				Expect(c.CertFile).To(Equal("another-file"))
 				Expect(c.CertDirs).To(BeNil())
@@ -67,7 +65,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 			})
 
 			it("returns configured directories", func() {
-				c := jvmvendors.NewCertificateLoader(log.NewDiscardLogger())
+				c := jvmvendors.NewCertificateLoader(io.Discard)
 
 				Expect(c.CertFile).To(Equal(jvmvendors.DefaultCertFile))
 				Expect(c.CertDirs).To(Equal([]string{"test-1", "test-2"}))
@@ -102,7 +100,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 		it("ignores non-existent file", func() {
 			c := jvmvendors.CertificateLoader{
 				CertFile: filepath.Join("testdata", "non-existent-file"),
-				Logger:   log.NewDiscardLogger(),
+				Logger:   io.Discard,
 			}
 
 			Expect(c.Load(path, "changeit")).To(Succeed())
@@ -111,7 +109,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 		it("ignores non-existent directory", func() {
 			c := jvmvendors.CertificateLoader{
 				CertDirs: []string{filepath.Join("testdata", "non-existent-directory")},
-				Logger:   log.NewDiscardLogger(),
+				Logger:   io.Discard,
 			}
 
 			Expect(c.Load(path, "changeit")).To(Succeed())
@@ -120,7 +118,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 		it("loads additional certificates from file", func() {
 			c := jvmvendors.CertificateLoader{
 				CertFile: filepath.Join("testdata", "certificates", "certificate-1.pem"),
-				Logger:   log.NewDiscardLogger(),
+				Logger:   io.Discard,
 			}
 
 			Expect(c.Load(path, "changeit")).To(Succeed())
@@ -136,7 +134,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 		it("loads additional certificates from directories", func() {
 			c := jvmvendors.CertificateLoader{
 				CertDirs: []string{filepath.Join("testdata", "certificates")},
-				Logger:   log.NewDiscardLogger(),
+				Logger:   io.Discard,
 			}
 
 			Expect(c.Load(path, "changeit")).To(Succeed())
@@ -154,7 +152,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 
 			c := jvmvendors.CertificateLoader{
 				CertDirs: []string{filepath.Join("testdata", "certificates")},
-				Logger:   log.NewDiscardLogger(),
+				Logger:   io.Discard,
 			}
 
 			Expect(c.Load(path, "changeit")).To(Succeed())
@@ -195,7 +193,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 		it("ignores non-existent file", func() {
 			c := jvmvendors.CertificateLoader{
 				CertFile: filepath.Join("testdata", "non-existent-file"),
-				Logger:   log.NewDiscardLogger(),
+				Logger:   io.Discard,
 			}
 
 			Expect(c.Load(path, "changeit")).To(Succeed())
@@ -204,7 +202,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 		it("ignores non-existent directory", func() {
 			c := jvmvendors.CertificateLoader{
 				CertDirs: []string{filepath.Join("testdata", "non-existent-directory")},
-				Logger:   log.NewDiscardLogger(),
+				Logger:   io.Discard,
 			}
 
 			Expect(c.Load(path, "changeit")).To(Succeed())
@@ -213,7 +211,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 		it("loads additional certificates from file", func() {
 			c := jvmvendors.CertificateLoader{
 				CertFile: filepath.Join("testdata", "certificates", "certificate-1.pem"),
-				Logger:   log.NewDiscardLogger(),
+				Logger:   io.Discard,
 			}
 
 			Expect(c.Load(path, "changeit")).To(Succeed())
@@ -231,7 +229,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 		it("loads additional certificates from directories", func() {
 			c := jvmvendors.CertificateLoader{
 				CertDirs: []string{filepath.Join("testdata", "certificates")},
-				Logger:   log.NewDiscardLogger(),
+				Logger:   io.Discard,
 			}
 
 			Expect(c.Load(path, "changeit")).To(Succeed())
@@ -251,7 +249,7 @@ func testCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 
 			c := jvmvendors.CertificateLoader{
 				CertDirs: []string{filepath.Join("testdata", "certificates")},
-				Logger:   log.NewDiscardLogger(),
+				Logger:   io.Discard,
 			}
 
 			Expect(c.Load(path, "changeit")).To(Succeed())

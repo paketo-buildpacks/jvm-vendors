@@ -36,7 +36,7 @@ func main() {
 
 			l = log.NewPaketoLogger(os.Stdout)
 
-			cl = jvmvendors.NewCertificateLoader(l)
+			cl = jvmvendors.NewCertificateLoader(l.InfoWriter())
 
 			a  = helper.ActiveProcessorCount{Logger: l}
 			c  = helper.SecurityProvidersConfigurer{Logger: l}

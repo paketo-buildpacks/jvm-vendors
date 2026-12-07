@@ -41,7 +41,7 @@ func testOpenSSLCertificateLoader(t *testing.T, context spec.G, it spec.S) {
 
 		cl = jvmvendors.CertificateLoader{
 			CertDirs: []string{filepath.Join("testdata", "certificates")},
-			Logger:   log.NewDiscardLogger(),
+			Logger:   io.Discard,
 		}
 
 		path string

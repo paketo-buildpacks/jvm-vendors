@@ -17,6 +17,7 @@
 package jvmvendors_test
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -40,7 +41,7 @@ func testNIK(t *testing.T, context spec.G, it spec.S) {
 
 		cl = jvmvendors.CertificateLoader{
 			CertDirs: []string{filepath.Join("testdata", "certificates")},
-			Logger:   log.NewDiscardLogger(),
+			Logger:   io.Discard,
 		}
 
 		ctx      libcnb.BuildContext
