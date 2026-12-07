@@ -41,7 +41,8 @@ func generateDragonwell(id string, constraint cargo.ConfigMetadataDependencyCons
 		return nil, fmt.Errorf("unsupported Dragonwell major version: %d", majorVersion)
 	}
 
-	release, err := fetchLatestRelease("dragonwell-project", repo)
+	// the latest release alternates between the Standard and Extended editions
+	release, err := fetchLatestReleaseMatching("dragonwell-project", repo, []string{"dragonwell-standard-"})
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch Dragonwell release for %s: %w", repo, err)
 	}
@@ -63,13 +64,16 @@ func generateDragonwell(id string, constraint cargo.ConfigMetadataDependencyCons
 			archPattern = "aarch64"
 		}
 
-		assetURL := findDragonwellAsset(release.Assets, archPattern)
-		if assetURL == "" {
+		asset := findDragonwellAsset(release.Assets, archPattern)
+		if asset == nil {
 			fmt.Printf("Warning: no Dragonwell asset found for %s %s %s\n", id, version, pt.target)
 			continue
 		}
+		assetURL := asset.BrowserDownloadURL
 
-		if existingDep := findExistingDependency(existing, id, assetURL); existingDep != nil {
+		// upstream replaces assets in place, so only reuse metadata whose checksum still matches
+		if existingDep := findExistingDependency(existing, id, assetURL); existingDep != nil &&
+			(asset.Digest == "" || asset.Digest == "sha256:"+existingDep.Checksum) {
 			fmt.Printf("  Using cached metadata for %s %s %s\n", id, version, pt.target)
 			d := dependencyFromExisting(existingDep, version, pt.os, pt.arch)
 			dependencies = append(dependencies, d)
@@ -111,18 +115,14 @@ func generateDragonwell(id string, constraint cargo.ConfigMetadataDependencyCons
 	return dependencies, nil
 }
 
-func findDragonwellAsset(assets []GitHubAsset, archPattern string) string {
+func findDragonwellAsset(assets []GitHubAsset, archPattern string) *GitHubAsset {
 	for _, asset := range assets {
-		if strings.Contains(asset.Name, archPattern) &&
-			strings.Contains(asset.Name, "_linux") &&
-			strings.HasSuffix(asset.Name, ".tar.gz") &&
-			!strings.HasSuffix(asset.Name, ".tar.gz.sig") &&
-			!strings.HasSuffix(asset.Name, ".tar.gz.json") &&
-			!strings.HasSuffix(asset.Name, ".tar.gz.sha256.txt") {
-			return asset.BrowserDownloadURL
+		// the exact suffix leaves out the alpine and jmods archives
+		if strings.HasSuffix(asset.Name, "_"+archPattern+"_linux.tar.gz") {
+			return &asset
 		}
 	}
-	return ""
+	return nil
 }
 
 func extractDragonwellJavaVersion(tagName string, majorVersion int) string {
