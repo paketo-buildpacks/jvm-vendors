@@ -113,7 +113,12 @@ func generateZulu(id string, constraint cargo.ConfigMetadataDependencyConstraint
 
 			purl := fmt.Sprintf("pkg:generic/azul-zulu-%s@%s?arch=%s", imageType, extractedVersion, pt.arch)
 
-			cpe := generateOracleCPE(extractedVersion)
+			// extractedVersion stops at the third element, a patch release has more: 17.0.21.1
+			javaVersion := extractedVersion
+			for _, element := range pkg.JavaVersion[3:] {
+				javaVersion = fmt.Sprintf("%s.%d", javaVersion, element)
+			}
+			cpe := generateOracleCPE(javaVersion)
 
 			dep := cargo.ConfigMetadataDependency{
 				ID:       id,

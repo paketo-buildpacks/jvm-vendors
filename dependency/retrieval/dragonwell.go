@@ -133,7 +133,8 @@ func extractDragonwellJavaVersion(tagName string, majorVersion int) string {
 			return fmt.Sprintf("8.0.%s", matches[1])
 		}
 	} else {
-		re := regexp.MustCompile(`_jdk-(\d+\.\d+\.\d+)-ga`)
+		// a patch release has a fourth element: _jdk-17.0.21.1-ga
+		re := regexp.MustCompile(`_jdk-(\d+(?:\.\d+)+)-ga`)
 		matches := re.FindStringSubmatch(tagName)
 		if len(matches) > 1 {
 			return matches[1]
