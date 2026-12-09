@@ -9,13 +9,13 @@ require (
 	github.com/heroku/color v0.0.6
 	github.com/magiconair/properties v1.18.13
 	github.com/mattn/go-shellwords v1.0.17
-	github.com/miekg/dns v1.1.73
+	github.com/miekg/dns v1.1.74
 	github.com/onsi/gomega v1.44.0
 	github.com/paketo-buildpacks/libpak/v2 v2.3.0
 	github.com/pavlo-v-chernykh/keystore-go/v4 v4.5.0
 	github.com/sclevine/spec v1.4.0
 	github.com/stretchr/testify v1.12.1
-	golang.org/x/sys v0.50.0
+	golang.org/x/sys v0.51.0
 	software.sslmate.com/src/go-pkcs12 v0.7.4
 )
 
