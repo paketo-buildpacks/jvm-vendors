@@ -45,6 +45,24 @@ func TestUnitVendorVersionToSemver(t *testing.T) {
 	}
 }
 
+func TestUnitGenerateOracleCPE(t *testing.T) {
+	for version, want := range map[string]string{
+		"17.0.21":       "cpe:2.3:a:oracle:jdk:17.0.21:*:*:*:*:*:*:*",
+		"17.0.21.1":     "cpe:2.3:a:oracle:jdk:17.0.21.1:*:*:*:*:*:*:*",
+		"17.0.21.1+2":   "cpe:2.3:a:oracle:jdk:17.0.21.1:*:*:*:*:*:*:*",
+		"17.0.21.0":     "cpe:2.3:a:oracle:jdk:17.0.21:*:*:*:*:*:*:*",
+		"21.0.13.0.3+5": "cpe:2.3:a:oracle:jdk:21.0.13.0.3:*:*:*:*:*:*:*",
+		"27.0.0":        "cpe:2.3:a:oracle:jdk:27.0.0:*:*:*:*:*:*:*",
+		"8.0.514":       "cpe:2.3:a:oracle:jdk:1.8.0:update514:*:*:*:*:*:*",
+		"8.0.514.0":     "cpe:2.3:a:oracle:jdk:1.8.0:update514:*:*:*:*:*:*",
+		"8.0.514+1":     "cpe:2.3:a:oracle:jdk:1.8.0:update514:*:*:*:*:*:*",
+	} {
+		if got := generateOracleCPE(version); got != want {
+			t.Errorf("generateOracleCPE(%q) = %q, want %q", version, got, want)
+		}
+	}
+}
+
 func TestUnitCorrettoVersionToSemver(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
@@ -127,6 +145,22 @@ func TestUnitAdoptiumVersionToSemver(t *testing.T) {
 			}
 			assertValidSemver(t, tc.want)
 		})
+	}
+}
+
+func TestUnitExtractDragonwellJavaVersion(t *testing.T) {
+	for _, tc := range []struct {
+		tag   string
+		major int
+		want  string
+	}{
+		{"dragonwell-standard-8.30.29_jdk8u502-ga", 8, "8.0.502"},
+		{"dragonwell-standard-21.0.12.0.12+8_jdk-21.0.12-ga", 21, "21.0.12"},
+		{"dragonwell-standard-17.0.21.1.22+2_jdk-17.0.21.1-ga", 17, "17.0.21.1"},
+	} {
+		if got := extractDragonwellJavaVersion(tc.tag, tc.major); got != tc.want {
+			t.Errorf("extractDragonwellJavaVersion(%q, %d) = %q, want %q", tc.tag, tc.major, got, tc.want)
+		}
 	}
 }
 

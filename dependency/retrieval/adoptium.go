@@ -130,7 +130,9 @@ func generateAdoptium(id string, constraint cargo.ConfigMetadataDependencyConstr
 
 			purl := fmt.Sprintf("pkg:generic/adoptium-%s@%s?arch=%s", imageType, rawVersion, pt.arch)
 
-			cpe := generateOracleCPE(rawVersion)
+			// rawVersion folds the patch element into the build (17.0.21+100000002), the CPE needs 17.0.21.1
+			versionData := assets[0].VersionData
+			cpe := generateOracleCPE(fmt.Sprintf("%d.%d.%d.%d", versionData.Major, versionData.Minor, versionData.Security, versionData.Patch))
 
 			dep := cargo.ConfigMetadataDependency{
 				ID:           id,

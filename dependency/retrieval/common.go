@@ -61,6 +61,13 @@ func toAzulArch(arch string) string {
 
 // Generate CPE for Oracle JDK (using Oracle CPE as the primary one)
 func generateOracleCPE(version string) string {
+	// keep the whole version number but not the build: 17.0.21.1+2 -> 17.0.21.1
+	version, _, _ = strings.Cut(version, "+")
+	// a version number has no trailing zero element: 17.0.21.0 -> 17.0.21
+	for strings.Count(version, ".") > 2 && strings.HasSuffix(version, ".0") {
+		version = strings.TrimSuffix(version, ".0")
+	}
+
 	// Try to parse as semver
 	v, err := semver.NewVersion(version)
 	if err != nil {

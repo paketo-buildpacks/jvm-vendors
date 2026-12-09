@@ -196,7 +196,12 @@ func generateBellsoft(id string, constraint cargo.ConfigMetadataDependencyConstr
 			purl = fmt.Sprintf("pkg:generic/liberica/native-image@%s?arch=%s", fullVersion, pt.arch)
 		}
 
-		cpe := generateOracleCPE(fullVersion)
+		// fullVersion stops at the update element, a patch release has more: 17.0.21.1+5
+		cpeVersion := fullVersion
+		if strings.HasPrefix(release.Version, fullVersion+".") {
+			cpeVersion = release.Version
+		}
+		cpe := generateOracleCPE(cpeVersion)
 
 		name := "BellSoft Liberica " + strings.ToUpper(bundleType)
 		if product == "nik" {
