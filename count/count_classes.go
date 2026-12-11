@@ -96,7 +96,7 @@ func JarClasses(path string) (int, error) {
 			if IsJar(f.FileInfo().Name()) {
 				c, err := nestedJarContents(f)
 				if err != nil {
-					return fmt.Errorf("unable to counted nested jar%w\n", err)
+					return fmt.Errorf("unable to counted nested jar\n%w", err)
 				}
 				count += c
 			}

@@ -17,6 +17,7 @@
 package count_test
 
 import (
+	"archive/zip"
 	"os"
 	"path/filepath"
 	"testing"
@@ -149,5 +150,24 @@ func testCountClasspathJars(t *testing.T, context spec.G, it spec.S) {
 		c, err := count.JarClasses(path)
 		Expect(err).NotTo(HaveOccurred())
 		Expect(c).To(Equal(4))
+	})
+
+	it("counts classes in a nested JAR with uppercase .JAR extension", func() {
+		data, err := os.ReadFile(filepath.Join("testdata", "stub-dependency.jar"))
+		Expect(err).NotTo(HaveOccurred())
+
+		outer, err := os.Create(filepath.Join(path, "outer.jar"))
+		Expect(err).NotTo(HaveOccurred())
+		w := zip.NewWriter(outer)
+		nested, err := w.Create("BOOT-INF/lib/nested.JAR")
+		Expect(err).NotTo(HaveOccurred())
+		_, err = nested.Write(data)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(w.Close()).To(Succeed())
+		Expect(outer.Close()).To(Succeed())
+
+		c, err := count.JarClasses(path)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(c).To(Equal(2))
 	})
 }
