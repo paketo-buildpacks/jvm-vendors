@@ -115,7 +115,7 @@ api = "0.10"
 
   [[metadata.configurations]]
     build = true
-    default = "21"
+    default = "25"
     description = "the Java version"
     name = "BP_JVM_VERSION"
 
