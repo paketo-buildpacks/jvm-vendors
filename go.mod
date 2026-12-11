@@ -12,7 +12,7 @@ require (
 	github.com/miekg/dns v1.1.74
 	github.com/onsi/gomega v1.44.0
 	github.com/paketo-buildpacks/libpak/v2 v2.3.0
-	github.com/pavlo-v-chernykh/keystore-go/v4 v4.5.0
+	github.com/pavlo-v-chernykh/keystore-go/v4 v4.6.0
 	github.com/sclevine/spec v1.4.0
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/sys v0.51.0
