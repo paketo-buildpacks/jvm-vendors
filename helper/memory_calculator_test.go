@@ -632,7 +632,7 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 					m.MemoryLimitPathV2 = memLimitV2
 
 					t.Setenv("JDK_JAVA_OPTIONS", fmt.Sprintf("-cp %s", thirdPartyCp))
-					os.Unsetenv("CLASSPATH")
+					Expect(os.Unsetenv("CLASSPATH")).To(Succeed())
 
 					result, err := m.Execute()
 					Expect(err).NotTo(HaveOccurred())
@@ -847,7 +847,7 @@ func testClasspathEntries(t *testing.T, context spec.G, it spec.S) {
 		Expect(os.WriteFile(appJar, []byte{}, 0600)).To(Succeed())
 
 		t.Setenv("CLASSPATH", appJar+":"+filepath.Join(tmpDir, "lib", "ext.jar"))
-		os.MkdirAll(filepath.Join(tmpDir, "lib"), 0755)
+		Expect(os.MkdirAll(filepath.Join(tmpDir, "lib"), 0755)).To(Succeed())
 		entries, err := helper.ClasspathEntries([]string{appJar}, "", "")
 		Expect(err).NotTo(HaveOccurred())
 		Expect(entries).To(HaveLen(1))
