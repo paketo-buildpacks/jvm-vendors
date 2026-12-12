@@ -292,6 +292,7 @@ func fetchFoojayPackages(distro string, majorVersion int) ([]FoojayPackage, erro
 	params.Set("version", fmt.Sprintf("%d", majorVersion))
 	params.Set("distro", distro)
 	params.Set("operating_system", "linux")
+	params.Set("lib_c_type", "glibc")
 	params.Set("package_type", "jdk")
 	params.Set("latest", "available")
 

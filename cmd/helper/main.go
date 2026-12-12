@@ -34,7 +34,7 @@ func main() {
 		var (
 			err error
 
-			l = log.NewPaketoLogger(os.Stdout)
+			l = log.NewPaketoLoggerWithOptions(os.Stdout, log.WithNoColor())
 
 			cl = jvmvendors.NewCertificateLoader(l)
 
