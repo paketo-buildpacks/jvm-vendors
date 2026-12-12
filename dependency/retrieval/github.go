@@ -43,6 +43,7 @@ func githubGet(url string) (*http.Response, error) {
 type GitHubAsset struct {
 	Name               string `json:"name"`
 	BrowserDownloadURL string `json:"browser_download_url"`
+	Digest             string `json:"digest"`
 }
 
 // GitHubRelease represents a GitHub API release response
