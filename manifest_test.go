@@ -85,6 +85,41 @@ Main-Class: org.springframework.boot.loader.JarLauncher
 		Expect(ok).To(BeTrue())
 		Expect(k).To(Equal("org.springframework.samples.petclinic.PetClinicApplication"))
 	})
+
+	it("keeps an unbalanced ${ in a header value", func() {
+		Expect(os.MkdirAll(filepath.Join(path, "META-INF"), 0755)).To(Succeed())
+		Expect(os.WriteFile(filepath.Join(path, "META-INF", "MANIFEST.MF"), []byte(`Manifest-Version: 1.0
+Build-Jdk-Spec: 17
+Bundle-Description: costs ${100
+`), 0600)).To(Succeed())
+
+		m, err := jvmvendors.NewManifest(path)
+		Expect(err).NotTo(HaveOccurred())
+
+		k, ok := m.Get("Bundle-Description")
+		Expect(ok).To(BeTrue())
+		Expect(k).To(Equal("costs ${100"))
+	})
+
+	it("does not expand a balanced ${...} in a header value", func() {
+		Expect(os.MkdirAll(filepath.Join(path, "META-INF"), 0755)).To(Succeed())
+		Expect(os.WriteFile(filepath.Join(path, "META-INF", "MANIFEST.MF"), []byte(`Manifest-Version: 1.0
+Main-Class: org.example.Main
+Implementation-Title: ${Main-Class}
+Implementation-Version: ${project.version}
+`), 0600)).To(Succeed())
+
+		m, err := jvmvendors.NewManifest(path)
+		Expect(err).NotTo(HaveOccurred())
+
+		k, ok := m.Get("Implementation-Title")
+		Expect(ok).To(BeTrue())
+		Expect(k).To(Equal("${Main-Class}"))
+
+		k, ok = m.Get("Implementation-Version")
+		Expect(ok).To(BeTrue())
+		Expect(k).To(Equal("${project.version}"))
+	})
 }
 
 func testNewManifestFromJAR(t *testing.T, context spec.G, it spec.S) {
