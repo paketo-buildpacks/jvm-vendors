@@ -34,9 +34,9 @@ func main() {
 		var (
 			err error
 
-			l = log.NewPaketoLogger(os.Stdout)
+			l = log.NewPaketoLoggerWithOptions(os.Stdout, log.WithNoColor())
 
-			cl = jvmvendors.NewCertificateLoader(l.InfoWriter())
+			cl = jvmvendors.NewCertificateLoader(l)
 
 			a  = helper.ActiveProcessorCount{Logger: l}
 			c  = helper.SecurityProvidersConfigurer{Logger: l}

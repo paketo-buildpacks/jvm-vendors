@@ -27,6 +27,7 @@ import (
 	"regexp"
 	"time"
 
+	"github.com/paketo-buildpacks/libpak/v2/log"
 	"github.com/paketo-buildpacks/libpak/v2/sherpa"
 )
 
@@ -37,10 +38,10 @@ var NormalizedDateTime = time.Date(1980, time.January, 1, 0, 0, 1, 0, time.UTC)
 type CertificateLoader struct {
 	CertFile string
 	CertDirs []string
-	Logger   io.Writer
+	Logger   log.Logger
 }
 
-func NewCertificateLoader(logger io.Writer) CertificateLoader {
+func NewCertificateLoader(logger log.Logger) CertificateLoader {
 	c := CertificateLoader{CertFile: DefaultCertFile}
 
 	if s, ok := os.LookupEnv("SSL_CERT_FILE"); ok {
@@ -82,7 +83,7 @@ func (c *CertificateLoader) Load(path string, password string) error {
 		}
 	}
 
-	_, _ = fmt.Fprintf(c.Logger, "Adding %d container CA certificates to JVM truststore\n", added)
+	c.Logger.Bodyf("Adding %d container CA certificates to JVM truststore\n", added)
 
 	if err := ks.Write(); err != nil {
 		return fmt.Errorf("unable to write keystore\n%w", err)
