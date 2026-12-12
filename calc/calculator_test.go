@@ -129,6 +129,19 @@ func testCalculator(t *testing.T, context spec.G, it spec.S) {
 		Expect(err.Error()).To(ContainSubstring("less than the JVM minimum of 32M"))
 	})
 
+	it("keeps a user configured heap that is below the JVM minimum of 32M", func() {
+		c := calc.Calculator{
+			HeadRoom:         0,
+			LoadedClassCount: 100,
+			ThreadCount:      calc.DefaultThreadCountValue,
+			TotalMemory:      calc.Size{Value: calc.Gibi},
+		}
+		o, err := c.Calculate("-Xmx16M")
+		Expect(err).NotTo(HaveOccurred())
+		Expect(o.Memory.Heap.Value).To(Equal(16 * calc.Mebi))
+		Expect(o.Memory.Heap.Provenance).To(Equal(calc.UserConfigured))
+	})
+
 	context("low-profile mode", func() {
 		it("does not scale at 1G (baseline)", func() {
 			c := calc.Calculator{

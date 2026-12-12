@@ -197,6 +197,33 @@ func TestUnitDragonwellVersion(t *testing.T) {
 	}
 }
 
+func TestUnitFindDragonwellAsset(t *testing.T) {
+	var assets []GitHubAsset
+	for _, name := range []string{
+		"Alibaba_Dragonwell_Standard_25.0.5.1.6.2_aarch64_linux-jmods.tar.gz",
+		"Alibaba_Dragonwell_Standard_25.0.5.1.6.2_aarch64_linux.tar.gz",
+		"Alibaba_Dragonwell_Standard_25.0.5.1.6.2_x64_alpine-linux.tar.gz",
+		"Alibaba_Dragonwell_Standard_25.0.5.1.6.2_x64_linux-jmods.tar.gz",
+		"Alibaba_Dragonwell_Standard_25.0.5.1.6.2_x64_linux.tar.gz",
+		"Alibaba_Dragonwell_Standard_25.0.5.1.6.2_x64_linux.tar.gz.sha256.txt",
+	} {
+		assets = append(assets, GitHubAsset{Name: name})
+	}
+
+	for arch, want := range map[string]string{
+		"x64":     "Alibaba_Dragonwell_Standard_25.0.5.1.6.2_x64_linux.tar.gz",
+		"aarch64": "Alibaba_Dragonwell_Standard_25.0.5.1.6.2_aarch64_linux.tar.gz",
+	} {
+		if got := findDragonwellAsset(assets, arch); got == nil || got.Name != want {
+			t.Errorf("findDragonwellAsset(%q) = %v, want %q", arch, got, want)
+		}
+	}
+
+	if got := findDragonwellAsset(assets, "riscv64"); got != nil {
+		t.Errorf("findDragonwellAsset(riscv64) = %v, want nil", got)
+	}
+}
+
 func TestUnitNormalizeFoojayArch(t *testing.T) {
 	for _, tc := range []struct {
 		in     string

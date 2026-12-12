@@ -458,7 +458,7 @@ api = "0.10"
 
   [[metadata.dependencies]]
     arch = "amd64"
-    checksum = "85b7e3fe3cbd09f20162d9676e7c62849832cdec92fcb9204ee53528fc759f8d"
+    checksum = "b2c4cee901a0c0e27baf0b64617feee27c735a1953675321b7d4ecd1c7daf628"
     cpe = "cpe:2.3:a:oracle:jdk:11.0.33.1:*:*:*:*:*:*:*"
     id = "jdk-alibaba-dragonwell"
     name = "Alibaba Dragonwell JDK"
@@ -471,7 +471,7 @@ api = "0.10"
 
   [[metadata.dependencies]]
     arch = "arm64"
-    checksum = "9c8b91cfcab50433d7c6dbb93bd43c070a80740e6cb92b7395e3ece18b73ee86"
+    checksum = "43962e8216ffa1bc259079d27af8f0cecf0c0514e1c0983c2f611cf8ae62e874"
     cpe = "cpe:2.3:a:oracle:jdk:11.0.33.1:*:*:*:*:*:*:*"
     id = "jdk-alibaba-dragonwell"
     name = "Alibaba Dragonwell JDK"
@@ -536,7 +536,7 @@ api = "0.10"
 
   [[metadata.dependencies]]
     arch = "amd64"
-    checksum = "d58af2d6c4ff27aae67267244ba74549f9a2ebebaca36f28bddc11780b28b339"
+    checksum = "e471fe5a2c67a590042882868b7617e82d0453024db11aba1e808b98f0184197"
     cpe = "cpe:2.3:a:oracle:jdk:25.0.5.1:*:*:*:*:*:*:*"
     id = "jdk-alibaba-dragonwell"
     name = "Alibaba Dragonwell JDK"
@@ -544,12 +544,12 @@ api = "0.10"
     purl = "pkg:generic/alibaba/dragonwell-jdk@25.0.5.1?arch=amd64"
     source = "https://api.github.com/repos/dragonwell-project/dragonwell25/tarball/dragonwell-standard-25.0.5.1.6+2_jdk-25.0.5.1-ga"
     source-checksum = "67387ff729c5346aa3dc8ac7b8557a58bd4768d1651dfa02b08b9f4fec5c7281"
-    uri = "https://github.com/dragonwell-project/dragonwell25/releases/download/dragonwell-standard-25.0.5.1.6%2B2_jdk-25.0.5.1-ga/Alibaba_Dragonwell_Standard_25.0.5.1.6.2_x64_linux-jmods.tar.gz"
+    uri = "https://github.com/dragonwell-project/dragonwell25/releases/download/dragonwell-standard-25.0.5.1.6%2B2_jdk-25.0.5.1-ga/Alibaba_Dragonwell_Standard_25.0.5.1.6.2_x64_linux.tar.gz"
     version = "25.0.5+1.6.2"
 
   [[metadata.dependencies]]
     arch = "arm64"
-    checksum = "99a11e6823d5af84822687a68adf48277082af04a8582803289b4667e2178474"
+    checksum = "4993a83c1ab22aad17fcdd9530aae3f46864e309f9a91a7240e4bf3e2c55de47"
     cpe = "cpe:2.3:a:oracle:jdk:25.0.5.1:*:*:*:*:*:*:*"
     id = "jdk-alibaba-dragonwell"
     name = "Alibaba Dragonwell JDK"
@@ -557,7 +557,7 @@ api = "0.10"
     purl = "pkg:generic/alibaba/dragonwell-jdk@25.0.5.1?arch=arm64"
     source = "https://api.github.com/repos/dragonwell-project/dragonwell25/tarball/dragonwell-standard-25.0.5.1.6+2_jdk-25.0.5.1-ga"
     source-checksum = "67387ff729c5346aa3dc8ac7b8557a58bd4768d1651dfa02b08b9f4fec5c7281"
-    uri = "https://github.com/dragonwell-project/dragonwell25/releases/download/dragonwell-standard-25.0.5.1.6%2B2_jdk-25.0.5.1-ga/Alibaba_Dragonwell_Standard_25.0.5.1.6.2_aarch64_linux-jmods.tar.gz"
+    uri = "https://github.com/dragonwell-project/dragonwell25/releases/download/dragonwell-standard-25.0.5.1.6%2B2_jdk-25.0.5.1-ga/Alibaba_Dragonwell_Standard_25.0.5.1.6.2_aarch64_linux.tar.gz"
     version = "25.0.5+1.6.2"
 
   [[metadata.dependencies]]
@@ -2156,13 +2156,13 @@ api = "0.10"
 
   [[metadata.dependencies]]
     arch = "amd64"
-    checksum = "5f1a84fb9638e3c96d7c7c3b9542250a7b5c7f080fe20c61e36eb7ac1f06c0aa"
+    checksum = "30399204b543a16f398c21c2a6fbcf781e75f4eb1bf489ba419eb1c4d5e47337"
     cpe = "cpe:2.3:a:oracle:jdk:11.0.33.1:*:*:*:*:*:*:*"
     id = "jdk-microsoft-openjdk"
     name = "Microsoft OpenJDK"
     os = "linux"
     purl = "pkg:generic/microsoft/openjdk@11.0.33.1+1?arch=amd64"
-    uri = "https://aka.ms/download-jdk/microsoft-jdk-11.0.33.1-1-alpine-x64.tar.gz"
+    uri = "https://aka.ms/download-jdk/microsoft-jdk-11.0.33.1-1-linux-x64.tar.gz"
     version = "11.0.33+1.1"
 
   [[metadata.dependencies]]
