@@ -130,6 +130,27 @@ func testJVMVersion(t *testing.T, context spec.G, it spec.S) {
 	})
 
 	context("detecting JVM version", func() {
+		it.Before(func() {
+			Expect(prepareAppWithEntry(appPath, `Build-Jdk-Spec: 21
+Bundle-Description: costs ${100
+`)).ToNot(HaveOccurred())
+		})
+
+		it("from manifest when another header value holds an unbalanced ${", func() {
+			jvmVersion := jvmvendors.JVMVersion{Logger: logger}
+
+			bpm, err := libpak.NewBuildModuleMetadata(buildpack.Metadata)
+			Expect(err).ToNot(HaveOccurred())
+
+			cr, err := libpak.NewConfigurationResolver(bpm)
+			Expect(err).ToNot(HaveOccurred())
+			version, err := jvmVersion.GetJVMVersion(appPath, cr, libpak.DependencyResolver{}, "corretto")
+			Expect(err).ToNot(HaveOccurred())
+			Expect(version).To(Equal("21"))
+		})
+	})
+
+	context("detecting JVM version", func() {
 		var sdkmanrcFile string
 
 		it.Before(func() {
