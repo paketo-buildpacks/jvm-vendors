@@ -7,16 +7,16 @@
     "include-all-flag": "include-all-vendors"
   },
   "buildpacks": [
-    { "name": "jvm-vendors", "image": "jvm-vendors-dev" },
-    { "name": "adoptium", "image": "adoptium-dev" },
-    { "name": "alibaba-dragonwell", "image": "alibaba-dragonwell-dev" },
-    { "name": "amazon-corretto", "image": "amazon-corretto-dev" },
-    { "name": "azul-zulu", "image": "azul-zulu-dev" },
-    { "name": "bellsoft-liberica", "image": "bellsoft-liberica-dev" },
-    { "name": "eclipse-openj9", "image": "eclipse-openj9-dev" },
-    { "name": "graalvm", "image": "graalvm-dev" },
-    { "name": "microsoft-openjdk", "image": "microsoft-openjdk-dev" },
-    { "name": "oracle", "image": "oracle-dev" },
-    { "name": "sap-machine", "image": "sap-machine-dev" }
+    { "name": "jvm-vendors" },
+    { "name": "adoptium", "major-offset": 12 },
+    { "name": "alibaba-dragonwell", "major-offset": 4 },
+    { "name": "amazon-corretto", "major-offset": 9 },
+    { "name": "azul-zulu", "major-offset": 11 },
+    { "name": "bellsoft-liberica", "major-offset": 11 },
+    { "name": "eclipse-openj9", "major-offset": 11 },
+    { "name": "graalvm", "major-offset": 9 },
+    { "name": "microsoft-openjdk", "major-offset": 4 },
+    { "name": "oracle", "major-offset": 4 },
+    { "name": "sap-machine", "major-offset": 12 }
   ]
 }
