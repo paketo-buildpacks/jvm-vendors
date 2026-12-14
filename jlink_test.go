@@ -17,7 +17,6 @@
 package jvmvendors_test
 
 import (
-	"io"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -65,7 +64,6 @@ func testJLink(t *testing.T, context spec.G, it spec.S) {
 		exec := &mocks.Executor{}
 		j, err := jvmvendors.NewJLink(ctx.ApplicationPath, exec, args, cl, LaunchContribution, false, log.NewDiscardLogger())
 		Expect(err).NotTo(HaveOccurred())
-		j.Logger = log.NewPaketoLogger(io.Discard)
 
 		Expect(j.LayerContributor.ExpectedMetadata.(map[string]any)["cert-dir"]).To(HaveLen(4))
 
@@ -104,7 +102,6 @@ func testJLink(t *testing.T, context spec.G, it spec.S) {
 		exec := &mocks.Executor{}
 		j, err := jvmvendors.NewJLink(ctx.ApplicationPath, exec, args, cl, LaunchContribution, true, log.NewDiscardLogger())
 		Expect(err).NotTo(HaveOccurred())
-		j.Logger = log.NewPaketoLogger(io.Discard)
 
 		Expect(j.LayerContributor.ExpectedMetadata.(map[string]any)["cert-dir"]).To(HaveLen(4))
 
@@ -133,7 +130,6 @@ func testJLink(t *testing.T, context spec.G, it spec.S) {
 		exec := &mocks.Executor{}
 		j, err := jvmvendors.NewJLink(ctx.ApplicationPath, exec, args, cl, LaunchContribution, true, log.NewDiscardLogger())
 		Expect(err).NotTo(HaveOccurred())
-		j.Logger = log.NewPaketoLogger(io.Discard)
 
 		Expect(j.LayerContributor.ExpectedMetadata.(map[string]any)["cert-dir"]).To(HaveLen(4))
 
@@ -165,7 +161,6 @@ func testJLink(t *testing.T, context spec.G, it spec.S) {
 		exec := &mocks.Executor{}
 		j, err := jvmvendors.NewJLink(ctx.ApplicationPath, exec, args, cl, BuildContribution, true, log.NewDiscardLogger())
 		Expect(err).NotTo(HaveOccurred())
-		j.Logger = log.NewPaketoLogger(io.Discard)
 
 		layer, err := ctx.Layers.Layer("jlink")
 		Expect(err).NotTo(HaveOccurred())
@@ -191,7 +186,6 @@ func testJLink(t *testing.T, context spec.G, it spec.S) {
 		exec := &mocks.Executor{}
 		j, err := jvmvendors.NewJLink(ctx.ApplicationPath, exec, args, cl, LaunchContribution, true, log.NewDiscardLogger())
 		Expect(err).NotTo(HaveOccurred())
-		j.Logger = log.NewPaketoLogger(io.Discard)
 
 		Expect(j.LayerContributor.ExpectedMetadata.(map[string]any)["cert-dir"]).To(HaveLen(4))
 
