@@ -50,6 +50,7 @@ func NewJLink(applicationPath string, exec effect.Executor, args []string, certi
 
 	return JLink{
 		LayerContributor:  contributor,
+		Logger:            logger,
 		Executor:          exec,
 		CertificateLoader: certificateLoader,
 		Metadata:          metadata,
