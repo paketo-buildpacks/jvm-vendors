@@ -17,6 +17,9 @@
 package internal_test
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
 
 	. "github.com/onsi/gomega"
@@ -31,6 +34,25 @@ func testVendors(t *testing.T, context spec.G, it spec.S) {
 	var (
 		Expect = NewWithT(t).Expect
 	)
+
+	it("knows the vendors of multi-implementation.json", func() {
+		raw, err := os.ReadFile(filepath.Join("..", "multi-implementation.json"))
+		Expect(err).NotTo(HaveOccurred())
+
+		config := struct {
+			Combined   string
+			Buildpacks []struct{ Name string }
+		}{}
+		Expect(json.Unmarshal(raw, &config)).To(Succeed())
+
+		var vendors []string
+		for _, b := range config.Buildpacks {
+			if b.Name != config.Combined {
+				vendors = append(vendors, b.Name)
+			}
+		}
+		Expect(internal.KnownVendors).To(Equal(vendors))
+	})
 
 	it("fails if no vendors found", func() {
 		cf := libpak.ConfigurationResolver{

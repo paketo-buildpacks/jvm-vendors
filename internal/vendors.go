@@ -7,6 +7,12 @@ import (
 	"github.com/paketo-buildpacks/libpak/v2"
 )
 
+// KnownVendors are the vendors of the buildpacks built from this repository, see multi-implementation.json.
+var KnownVendors = []string{
+	"adoptium", "alibaba-dragonwell", "amazon-corretto", "azul-zulu", "bellsoft-liberica",
+	"eclipse-openj9", "graalvm", "microsoft-openjdk", "oracle", "sap-machine",
+}
+
 func LoadJvmVendors(cr *libpak.ConfigurationResolver) ([]string, error) {
 	jvmVendorsRaw, _ := cr.Resolve("BP_JVM_VENDORS")
 	if jvmVendorsRaw == "" {
