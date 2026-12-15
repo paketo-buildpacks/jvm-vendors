@@ -1555,7 +1555,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "bd45587130f56feb746056e30d1fa1ebe5dd0ef44ec7b496e8aa072201981f8e"
-    cpes = ["cpe:2.3:a:oracle:jdk:1.8.0:update512:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:1.8.0:update512:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0.1:*:*:*:*:*:*:*"]
     id = "jdk-eclipse-openj9"
     name = "Eclipse OpenJ9 JDK"
     os = "linux"
@@ -1568,7 +1568,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "2090ee80f0a05889c62dae44c0479687bff9ad606ead0e367cde496c9ffcadb2"
-    cpes = ["cpe:2.3:a:oracle:jdk:1.8.0:update512:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:1.8.0:update512:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0.1:*:*:*:*:*:*:*"]
     id = "jdk-eclipse-openj9"
     name = "Eclipse OpenJ9 JDK"
     os = "linux"
@@ -1581,7 +1581,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "dc4c3d88a1e2d64152e5c14109b5fbf35a1654d45b92b3419a2325c91ab15013"
-    cpes = ["cpe:2.3:a:oracle:jdk:11.0.33:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:11.0.33:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0.1:*:*:*:*:*:*:*"]
     id = "jdk-eclipse-openj9"
     name = "Eclipse OpenJ9 JDK"
     os = "linux"
@@ -1594,7 +1594,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "25947aef6c52a1ada2f53d73d8e71ee2e79398977f2f6f46e9f95886a917b085"
-    cpes = ["cpe:2.3:a:oracle:jdk:11.0.33:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:11.0.33:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0.1:*:*:*:*:*:*:*"]
     id = "jdk-eclipse-openj9"
     name = "Eclipse OpenJ9 JDK"
     os = "linux"
@@ -1607,7 +1607,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "854268feba1ebddcad42cf97915b3c48e44a543bbbe8f43e587a722921a16c42"
-    cpes = ["cpe:2.3:a:oracle:jdk:17.0.21:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:17.0.21:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jdk-eclipse-openj9"
     name = "Eclipse OpenJ9 JDK"
     os = "linux"
@@ -1620,7 +1620,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "9e92ab55b5088d6f8f9170b4f4e70baff7d39416e454583306e6b576c2262e67"
-    cpes = ["cpe:2.3:a:oracle:jdk:17.0.21:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:17.0.21:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jdk-eclipse-openj9"
     name = "Eclipse OpenJ9 JDK"
     os = "linux"
@@ -1633,7 +1633,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "0c92b61ea02efe73a7b6d346f1d8324efd50fe1fb848bf3a031a577dc1181d45"
-    cpes = ["cpe:2.3:a:oracle:jdk:21.0.13:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:21.0.13:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jdk-eclipse-openj9"
     name = "Eclipse OpenJ9 JDK"
     os = "linux"
@@ -1646,7 +1646,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "c8730b3746f3c2e5eb5ce7cc4415d4b86260cf7e9b12de469607c0c9c3c32dfb"
-    cpes = ["cpe:2.3:a:oracle:jdk:21.0.13:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:21.0.13:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jdk-eclipse-openj9"
     name = "Eclipse OpenJ9 JDK"
     os = "linux"
@@ -1659,7 +1659,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "cb52686cd841bb76b55b66dabcbf890a303169158aa4bb10fa61040bf462f9b1"
-    cpes = ["cpe:2.3:a:oracle:jdk:25.0.5:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:25.0.5:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jdk-eclipse-openj9"
     name = "Eclipse OpenJ9 JDK"
     os = "linux"
@@ -1672,7 +1672,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "0d011789093c1e5e4da6843a8f40947a36c2f0af0199e6be64590d279e37e7cc"
-    cpes = ["cpe:2.3:a:oracle:jdk:25.0.5:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:25.0.5:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jdk-eclipse-openj9"
     name = "Eclipse OpenJ9 JDK"
     os = "linux"
@@ -1685,7 +1685,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "2fbccd11bf2da7e3ae57d89f840eee89c7f8d9e1f8e7a7f3c345a228856e8eb8"
-    cpes = ["cpe:2.3:a:oracle:jdk:27.0.1:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:27.0.1:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jdk-eclipse-openj9"
     name = "Eclipse OpenJ9 JDK"
     os = "linux"
@@ -1698,7 +1698,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "009d9e371f6eb41d5c88bed7aab0d3e1fdc4d23729565cf4c56a4f500806e4fe"
-    cpes = ["cpe:2.3:a:oracle:jdk:27.0.1:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:27.0.1:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jdk-eclipse-openj9"
     name = "Eclipse OpenJ9 JDK"
     os = "linux"
@@ -1711,7 +1711,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "a83ea13d6e79f7dc089e4ab54cd7cb4c271fcccf9794f2fe2b4afb86e1586dd9"
-    cpes = ["cpe:2.3:a:oracle:jdk:1.8.0:update512:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:1.8.0:update512:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0.1:*:*:*:*:*:*:*"]
     id = "jre-eclipse-openj9"
     name = "Eclipse OpenJ9 JRE"
     os = "linux"
@@ -1724,7 +1724,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "449fae1d8de853aed2e5e07526487c7b6b83065cb57e408adc554a2d073896f2"
-    cpes = ["cpe:2.3:a:oracle:jdk:1.8.0:update512:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:1.8.0:update512:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0.1:*:*:*:*:*:*:*"]
     id = "jre-eclipse-openj9"
     name = "Eclipse OpenJ9 JRE"
     os = "linux"
@@ -1737,7 +1737,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "271b1e06189027d09c4cc80c964ac5e8d4bf77bfb34700e392a35ac15de7d5fb"
-    cpes = ["cpe:2.3:a:oracle:jdk:11.0.33:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:11.0.33:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0.1:*:*:*:*:*:*:*"]
     id = "jre-eclipse-openj9"
     name = "Eclipse OpenJ9 JRE"
     os = "linux"
@@ -1750,7 +1750,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "bfa025a565fb64a4d73545aa2828111686d6c483dfa449b97aafef85f78be8cd"
-    cpes = ["cpe:2.3:a:oracle:jdk:11.0.33:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:11.0.33:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0.1:*:*:*:*:*:*:*"]
     id = "jre-eclipse-openj9"
     name = "Eclipse OpenJ9 JRE"
     os = "linux"
@@ -1763,7 +1763,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "6a00eb5811845ba35401490932643c935f277c6c70ddcacef64ac043e7b8d0a9"
-    cpes = ["cpe:2.3:a:oracle:jdk:17.0.21:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:17.0.21:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jre-eclipse-openj9"
     name = "Eclipse OpenJ9 JRE"
     os = "linux"
@@ -1776,7 +1776,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "0274bf384b6da61d5331b6c7aa50231484d530e03daa04b1c2e64fcbdc97d174"
-    cpes = ["cpe:2.3:a:oracle:jdk:17.0.21:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:17.0.21:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jre-eclipse-openj9"
     name = "Eclipse OpenJ9 JRE"
     os = "linux"
@@ -1789,7 +1789,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "4afec65f384a8503f51ee14a2c7d7fa7c2b1be4553e923c210b9b78e8eb067dc"
-    cpes = ["cpe:2.3:a:oracle:jdk:21.0.13:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:21.0.13:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jre-eclipse-openj9"
     name = "Eclipse OpenJ9 JRE"
     os = "linux"
@@ -1802,7 +1802,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "8086556c0022df57428d32c1b62d5c03a105bd3ff37d5a866444ac2603e68105"
-    cpes = ["cpe:2.3:a:oracle:jdk:21.0.13:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:21.0.13:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jre-eclipse-openj9"
     name = "Eclipse OpenJ9 JRE"
     os = "linux"
@@ -1815,7 +1815,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "dead27a708a2b843ed0787b7fceb92fed04245718474da51577599183e54a958"
-    cpes = ["cpe:2.3:a:oracle:jdk:25.0.5:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:25.0.5:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jre-eclipse-openj9"
     name = "Eclipse OpenJ9 JRE"
     os = "linux"
@@ -1828,7 +1828,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "7df1d21793596891bb4e76b63948d6cb08c23a3092f7f06fcdecdca80b6eab90"
-    cpes = ["cpe:2.3:a:oracle:jdk:25.0.5:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:25.0.5:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jre-eclipse-openj9"
     name = "Eclipse OpenJ9 JRE"
     os = "linux"
@@ -1841,7 +1841,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "484ca80a21a1e967889c39d66c1b8dac518ca08070d6e1a2829e3411df4c36f1"
-    cpes = ["cpe:2.3:a:oracle:jdk:27.0.1:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:27.0.1:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jre-eclipse-openj9"
     name = "Eclipse OpenJ9 JRE"
     os = "linux"
@@ -1854,7 +1854,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "23f14a25718282b60701321af669eb800866b91fb84d537695ba3c0f53807f22"
-    cpes = ["cpe:2.3:a:oracle:jdk:27.0.1:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:27.0.1:*:*:*:*:*:*:*", "cpe:2.3:a:eclipse:openj9:0.63.0:*:*:*:*:*:*:*"]
     id = "jre-eclipse-openj9"
     name = "Eclipse OpenJ9 JRE"
     os = "linux"

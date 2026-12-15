@@ -125,6 +125,23 @@ func TestUnitNormalizeLibericaVersion(t *testing.T) {
 	}
 }
 
+func TestUnitExtractOpenJ9Version(t *testing.T) {
+	testCases := []struct{ output, expected string }{
+		{"Eclipse OpenJ9 VM 25.0.5.0 (build 25.0.5.0.3+1-openj9-0.63.0, JRE 25 Linux amd64-64-Bit Compressed References 20261024_392 (JIT enabled, AOT enabled)", "0.63.0"},
+		{"Eclipse OpenJ9 VM (build 1.8.0_512-b09-openj9-0.63.0.1, JRE 1.8.0 Linux amd64-64-Bit Compressed References 20261103_1667 (JIT enabled, AOT enabled)", "0.63.0.1"},
+		{"OpenJDK 64-Bit Server VM (build 25.0.5+10-LTS, mixed mode)", ""},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.expected, func(t *testing.T) {
+			actual, err := extractOpenJ9Version(tc.output)
+			if actual != tc.expected || (err == nil) != (tc.expected != "") {
+				t.Errorf("extractOpenJ9Version(%q) = %q, %v, want %q", tc.output, actual, err, tc.expected)
+			}
+		})
+	}
+}
+
 func TestUnitNormalizeSemeruVersion(t *testing.T) {
 	for _, tc := range []struct {
 		name string
