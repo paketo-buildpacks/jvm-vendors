@@ -54,8 +54,9 @@ func Detect(context libcnb.DetectContext) (libcnb.DetectResult, error) {
 
 	jvmVendor, _ := cr.Resolve("BP_JVM_VENDOR")
 	if jvmVendor != "" && !slices.Contains(jvmVendors, jvmVendor) {
-		logger.Bodyf("SKIPPED: buildpack does not match requested JVM vendor of [%s], buildpack supports %q", jvmVendor, jvmVendors)
-		return libcnb.DetectResult{Pass: false}, nil
+		// Pass without providing: failing here fails the whole group when this buildpack is required.
+		logger.Bodyf("buildpack does not match requested JVM vendor of [%s], buildpack supports %q: providing no JVM", jvmVendor, jvmVendors)
+		return libcnb.DetectResult{Pass: true}, nil
 	}
 
 	return libcnb.DetectResult{

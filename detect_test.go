@@ -99,7 +99,7 @@ func testDetect(t *testing.T, context spec.G, it spec.S) {
 		Expect(err).To(MatchError("unable to load JVM vendors\nBP_JVM_VENDORS is empty"))
 	})
 
-	it("pass if vendor doesn't match", func() {
+	it("passes without providing if vendor doesn't match", func() {
 		ctx.Buildpack.Metadata = map[string]any{
 			"configurations": []map[string]any{
 				{
@@ -115,6 +115,6 @@ func testDetect(t *testing.T, context spec.G, it spec.S) {
 
 		result, err := jvmvendors.Detect(ctx)
 		Expect(err).NotTo(HaveOccurred())
-		Expect(result.Pass).To(BeFalse())
+		Expect(result).To(Equal(libcnb.DetectResult{Pass: true}))
 	})
 }
