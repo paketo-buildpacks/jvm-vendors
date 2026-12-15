@@ -67,7 +67,7 @@ func generateOracle(id string, constraint cargo.ConfigMetadataDependencyConstrai
 		}
 
 		if existingDep := findExistingDependency(existing, id, assetURL); existingDep != nil {
-			existingDep.CPE = generateOracleCPE(rawVersion)
+			existingDep.CPEs = []string{generateOracleCPE(rawVersion)}
 			existingDep.PURL = fmt.Sprintf("pkg:generic/%s@%s?arch=%s", purlName, rawVersion, pt.arch)
 			fmt.Printf("  Using cached metadata for %s %s %s\n", id, version, pt.target)
 			d := dependencyFromExisting(existingDep, version, pt.os, pt.arch)
@@ -94,7 +94,7 @@ func generateOracle(id string, constraint cargo.ConfigMetadataDependencyConstrai
 			Stacks:   pt.stacks,
 			OS:       pt.os,
 			Arch:     pt.arch,
-			CPE:      cpe,
+			CPEs:     []string{cpe},
 			PURL:     purl,
 			Licenses: getLicenses(cargo.ConfigMetadataDependency{}),
 		}

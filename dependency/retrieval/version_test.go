@@ -15,7 +15,10 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/Masterminds/semver/v3"
@@ -337,7 +340,7 @@ func TestUnitDependencyFromExisting(t *testing.T) {
 		Source:         "https://example.com/src.tgz",
 		SourceChecksum: "def456",
 		Stacks:         []string{"*"},
-		CPE:            "cpe-notation",
+		CPEs:           []string{"cpe-notation"},
 		PURL:           "some-purl",
 	}
 
@@ -354,6 +357,28 @@ func TestUnitDependencyFromExisting(t *testing.T) {
 	}
 	if dep.Target != "linux-amd64" {
 		t.Errorf("target = %q, want %q", dep.Target, "linux-amd64")
+	}
+	if !slices.Equal(dep.CPEs, []string{"cpe-notation"}) {
+		t.Errorf("cpes = %q, want %q", dep.CPEs, []string{"cpe-notation"})
+	}
+}
+
+// libpak only reads the cpes key, so the metadata must not use the deprecated cpe one.
+func TestUnitConvertToOutputFormatWritesCPEs(t *testing.T) {
+	output, err := convertToOutputFormat([]Dependency{{
+		ConfigMetadataDependency: cargo.ConfigMetadataDependency{ID: "jdk-test", CPEs: []string{"cpe-notation"}},
+		Target:                   "linux-amd64",
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	encoded, err := json.Marshal(output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(encoded), `"cpes":["cpe-notation"]`) {
+		t.Errorf("metadata = %s, want a cpes key", encoded)
 	}
 }
 

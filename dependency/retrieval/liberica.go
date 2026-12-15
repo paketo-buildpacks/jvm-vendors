@@ -219,7 +219,7 @@ func generateBellsoft(id string, constraint cargo.ConfigMetadataDependencyConstr
 			Stacks:       pt.stacks,
 			OS:           pt.os,
 			Arch:         pt.arch,
-			CPE:          cpe,
+			CPEs:         []string{cpe},
 			PURL:         purl,
 			Licenses:     getLicenses(cargo.ConfigMetadataDependency{}),
 		}

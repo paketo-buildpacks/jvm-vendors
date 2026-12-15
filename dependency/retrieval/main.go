@@ -70,18 +70,18 @@ func getSupportedPlatformStackTargets() []PlatformStackTarget {
 
 // OutputMetadata represents the output JSON structure
 type OutputMetadata struct {
-	ID             string `json:"id"`
-	Name           string `json:"name,omitempty"`
-	Version        string `json:"version"`
-	URI            string `json:"uri"`
-	Checksum       string `json:"checksum"`
-	Source         string `json:"source,omitempty"`
-	SourceChecksum string `json:"source-checksum,omitempty"`
-	Target         string `json:"target"`
-	OS             string `json:"os"`
-	Arch           string `json:"arch"`
-	CPE            string `json:"cpe,omitempty"`
-	PURL           string `json:"purl,omitempty"`
+	ID             string   `json:"id"`
+	Name           string   `json:"name,omitempty"`
+	Version        string   `json:"version"`
+	URI            string   `json:"uri"`
+	Checksum       string   `json:"checksum"`
+	Source         string   `json:"source,omitempty"`
+	SourceChecksum string   `json:"source-checksum,omitempty"`
+	Target         string   `json:"target"`
+	OS             string   `json:"os"`
+	Arch           string   `json:"arch"`
+	CPEs           []string `json:"cpes,omitempty"`
+	PURL           string   `json:"purl,omitempty"`
 }
 
 // Dependency represents a dependency entry
@@ -277,7 +277,7 @@ func convertToOutputFormat(deps []Dependency) ([]OutputMetadata, error) {
 			Target:         dep.Target,
 			OS:             os,
 			Arch:           arch,
-			CPE:            dep.CPE,
+			CPEs:           dep.CPEs,
 			PURL:           dep.PURL,
 		})
 	}
@@ -326,7 +326,7 @@ func dependencyFromExisting(existing *cargo.ConfigMetadataDependency, version, o
 			Stacks:       existing.Stacks,
 			OS:           os,
 			Arch:         arch,
-			CPE:          existing.CPE,
+			CPEs:         existing.CPEs,
 			PURL:         existing.PURL,
 			Licenses:     existing.Licenses,
 		},
