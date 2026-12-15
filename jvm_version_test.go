@@ -92,6 +92,25 @@ func testJVMVersion(t *testing.T, context spec.G, it spec.S) {
 
 	context("detecting JVM version", func() {
 		it.Before(func() {
+			t.Setenv("BP_JVM_VERSION", " 17\n")
+		})
+
+		it("from environment variable with surrounding whitespace", func() {
+			jvmVersion := jvmvendors.JVMVersion{Logger: logger}
+
+			bpm, err := libpak.NewBuildModuleMetadata(buildpack.Metadata)
+			Expect(err).ToNot(HaveOccurred())
+
+			cr, err := libpak.NewConfigurationResolver(bpm)
+			Expect(err).ToNot(HaveOccurred())
+			version, err := jvmVersion.GetJVMVersion(appPath, cr, libpak.DependencyResolver{}, "corretto")
+			Expect(err).ToNot(HaveOccurred())
+			Expect(version).To(Equal("17"))
+		})
+	})
+
+	context("detecting JVM version", func() {
+		it.Before(func() {
 			Expect(prepareAppWithEntry(appPath, "Build-Jdk: 1.8")).ToNot(HaveOccurred())
 		})
 

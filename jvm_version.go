@@ -38,7 +38,7 @@ func NewJVMVersion(logger log.Logger) JVMVersion {
 }
 
 func (j JVMVersion) GetJVMVersion(appPath string, cr libpak.ConfigurationResolver, dr libpak.DependencyResolver, vendor string) (string, error) {
-	version, explicit := cr.Resolve("BP_JVM_VERSION")
+	version, explicit := cr.ResolveAndTrim("BP_JVM_VERSION")
 	if explicit {
 		f := color.New(color.Faint)
 		j.Logger.Body(f.Sprintf("Using Java version %s from BP_JVM_VERSION", version))
