@@ -33,6 +33,8 @@ const (
 	PlanEntryNativeImageBuilder = "native-image-builder"
 	PlanEntryJRE                = "jre"
 	PlanEntryJDK                = "jdk"
+	// PlanEntryOtherVendor is provided by a buildpack that lacks the requested vendor, and required by the one that has it.
+	PlanEntryOtherVendor = "jvm-other-vendor"
 )
 
 func Detect(context libcnb.DetectContext) (libcnb.DetectResult, error) {
@@ -60,12 +62,19 @@ func Detect(context libcnb.DetectContext) (libcnb.DetectResult, error) {
 				jvmVendor, strings.Join(internal.KnownVendors, ", "))
 			return libcnb.DetectResult{Pass: false}, nil
 		}
-		// Another buildpack may carry this vendor: pass without providing, or a required buildpack fails the group.
-		logger.Bodyf("JVM vendor '%s' is not in this buildpack, which carries %q: it provides no JRE nor JDK", jvmVendor, jvmVendors)
-		return libcnb.DetectResult{Pass: true}, nil
+		// Pass only if a buildpack with this vendor is in the group: before this one (it provides the JRE) or after it.
+		logger.Bodyf("JVM vendor '%s' is not in this buildpack, which carries %q. Another buildpack must provide it, or no JRE nor JDK is provided and detection fails",
+			jvmVendor, jvmVendors)
+		return libcnb.DetectResult{
+			Pass: true,
+			Plans: []libcnb.BuildPlan{
+				{Requires: []libcnb.BuildPlanRequire{{Name: PlanEntryJRE}}},
+				{Provides: []libcnb.BuildPlanProvide{{Name: PlanEntryOtherVendor}}},
+			},
+		}, nil
 	}
 
-	return libcnb.DetectResult{
+	result := libcnb.DetectResult{
 		Pass: true,
 		Plans: []libcnb.BuildPlan{
 			{
@@ -104,5 +113,11 @@ func Detect(context libcnb.DetectContext) (libcnb.DetectResult, error) {
 				},
 			},
 		},
-	}, nil
+	}
+	// Lets buildpacks listed before this one, which lack the requested vendor, pass detection.
+	for i := range result.Plans {
+		result.Plans[i].Provides = append(result.Plans[i].Provides, libcnb.BuildPlanProvide{Name: PlanEntryOtherVendor})
+		result.Plans[i].Requires = append(result.Plans[i].Requires, libcnb.BuildPlanRequire{Name: PlanEntryOtherVendor})
+	}
+	return result, nil
 }
