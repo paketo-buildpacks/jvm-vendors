@@ -15,7 +15,9 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"net/http"
 	"regexp"
 	"strings"
 
@@ -96,7 +98,14 @@ func generateOpenJ9(id string, constraint cargo.ConfigMetadataDependencyConstrai
 
 		purl := fmt.Sprintf("pkg:generic/ibmruntimes/semeru-%s@%s?arch=%s", imageType, javaVersion, pt.arch)
 
-		cpe := generateOracleCPE(javaVersion)
+		cpes := []string{generateOracleCPE(javaVersion)}
+		// OpenJ9 has CVEs of its own, which scanners only match on its CPE
+		openJ9Version, err := fetchOpenJ9Version(assetURL)
+		if err != nil {
+			fmt.Printf("Warning: no OpenJ9 version for %s %s %s: %v\n", id, version, pt.target, err)
+		} else {
+			cpes = append(cpes, fmt.Sprintf("cpe:2.3:a:eclipse:openj9:%s:*:*:*:*:*:*:*", openJ9Version))
+		}
 
 		name := "Eclipse OpenJ9 " + strings.ToUpper(imageType)
 
@@ -111,7 +120,7 @@ func generateOpenJ9(id string, constraint cargo.ConfigMetadataDependencyConstrai
 			Stacks:       pt.stacks,
 			OS:           pt.os,
 			Arch:         pt.arch,
-			CPEs:         []string{cpe},
+			CPEs:         cpes,
 			PURL:         purl,
 			Licenses:     getLicenses(cargo.ConfigMetadataDependency{}),
 		}
@@ -121,6 +130,40 @@ func generateOpenJ9(id string, constraint cargo.ConfigMetadataDependencyConstrai
 	}
 
 	return dependencies, nil
+}
+
+var openJ9VersionRE = regexp.MustCompile(`openj9-(\d+(?:\.\d+)+)`)
+
+// fetchOpenJ9Version reads the OpenJ9 version from the metadata file published next to a Semeru archive.
+func fetchOpenJ9Version(assetURL string) (string, error) {
+	url := assetURL + ".json"
+	resp, err := httpClient.Get(url)
+	if err != nil {
+		return "", fmt.Errorf("unable to get %s: %w", url, err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("unable to download %s: %d", url, resp.StatusCode)
+	}
+
+	var metadata struct {
+		FullVersionOutput string `json:"full_version_output"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&metadata); err != nil {
+		return "", fmt.Errorf("unable to decode %s: %w", url, err)
+	}
+
+	return extractOpenJ9Version(metadata.FullVersionOutput)
+}
+
+// extractOpenJ9Version reads the OpenJ9 version from the output of java -version: (build 25.0.5.0.3+1-openj9-0.63.0, ...
+func extractOpenJ9Version(fullVersionOutput string) (string, error) {
+	m := openJ9VersionRE.FindStringSubmatch(fullVersionOutput)
+	if m == nil {
+		return "", fmt.Errorf("no OpenJ9 version in %q", fullVersionOutput)
+	}
+	return m[1], nil
 }
 
 func findSemeruAsset(assets []GitHubAsset, imageType, archPattern string) string {
