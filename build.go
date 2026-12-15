@@ -275,6 +275,7 @@ func (b *Build) contributeJLink(configurationResolver libpak.ConfigurationResolv
 		return fmt.Errorf("unable to create jlink jre\n%w", err)
 	}
 	jlink.JavaVersion = jdkDep.Version
+	jlink.JDKLayer = jdkDep.ID
 	b.Contributable = append(b.Contributable, jlink)
 	return nil
 }

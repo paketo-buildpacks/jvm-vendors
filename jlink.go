@@ -26,6 +26,7 @@ type JLink struct {
 	CertificateLoader CertificateLoader
 	Metadata          map[string]any
 	JavaVersion       string
+	JDKLayer          string // name of the JDK layer, which provides jlink and java
 	Args              []string
 	UserConfigured    bool
 }
@@ -139,7 +140,7 @@ func (j JLink) Name() string {
 
 func (j *JLink) buildCustomJRE(layerPath string) error {
 	if err := j.Executor.Execute(effect.Execution{
-		Command: filepath.Join(filepath.Dir(layerPath), "jdk", "bin", "jlink"),
+		Command: filepath.Join(filepath.Dir(layerPath), j.JDKLayer, "bin", "jlink"),
 		Args:    j.Args,
 		Stdout:  j.Logger.BodyWriter(),
 		Stderr:  j.Logger.BodyWriter(),
@@ -179,7 +180,7 @@ func (j *JLink) listJVMModules(layerPath string) (string, error) {
 	var mods []string
 	buf := &bytes.Buffer{}
 	if err := j.Executor.Execute(effect.Execution{
-		Command: filepath.Join(filepath.Dir(layerPath), "jdk", "bin", "java"),
+		Command: filepath.Join(filepath.Dir(layerPath), j.JDKLayer, "bin", "java"),
 		Args:    []string{"--list-modules"},
 		Stdout:  buf,
 		Stderr:  j.Logger.BodyWriter(),
