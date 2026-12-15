@@ -129,7 +129,7 @@ func generateZulu(id string, constraint cargo.ConfigMetadataDependencyConstraint
 				Stacks:   pt.stacks,
 				OS:       pt.os,
 				Arch:     pt.arch,
-				CPE:      cpe,
+				CPEs:     []string{cpe},
 				PURL:     purl,
 				Licenses: getLicenses(cargo.ConfigMetadataDependency{}),
 			}

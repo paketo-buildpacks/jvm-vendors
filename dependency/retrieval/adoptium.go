@@ -145,7 +145,7 @@ func generateAdoptium(id string, constraint cargo.ConfigMetadataDependencyConstr
 				Stacks:       pt.stacks,
 				OS:           pt.os,
 				Arch:         pt.arch,
-				CPE:          cpe,
+				CPEs:         []string{cpe},
 				PURL:         purl,
 				Licenses: []any{
 					cargo.ConfigBuildpackLicense{
