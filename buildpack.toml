@@ -1919,7 +1919,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "d792848db26f1602f0a5cf2cd9279d9a652d32ab450d891ce616c9ca67e359d0"
-    cpes = ["cpe:2.3:a:oracle:jdk:25.6.5.1:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:25.0.5.1:*:*:*:*:*:*:*"]
     id = "jdk-graalvm"
     name = "GraalVM JDK"
     os = "linux"
@@ -1932,7 +1932,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "d8e6edf0009bb5d70c6a670eb030d36aa804795427306434c0f7f63c01435307"
-    cpes = ["cpe:2.3:a:oracle:jdk:25.6.5.1:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:25.0.5.1:*:*:*:*:*:*:*"]
     id = "jdk-graalvm"
     name = "GraalVM JDK"
     os = "linux"
@@ -1997,7 +1997,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "amd64"
     checksum = "d792848db26f1602f0a5cf2cd9279d9a652d32ab450d891ce616c9ca67e359d0"
-    cpes = ["cpe:2.3:a:oracle:jdk:25.6.5.1:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:25.0.5.1:*:*:*:*:*:*:*"]
     id = "native-image-svm-graalvm"
     name = "GraalVM JDK"
     os = "linux"
@@ -2010,7 +2010,7 @@ api = "0.10"
   [[metadata.dependencies]]
     arch = "arm64"
     checksum = "d8e6edf0009bb5d70c6a670eb030d36aa804795427306434c0f7f63c01435307"
-    cpes = ["cpe:2.3:a:oracle:jdk:25.6.5.1:*:*:*:*:*:*:*"]
+    cpes = ["cpe:2.3:a:oracle:jdk:25.0.5.1:*:*:*:*:*:*:*"]
     id = "native-image-svm-graalvm"
     name = "GraalVM JDK"
     os = "linux"

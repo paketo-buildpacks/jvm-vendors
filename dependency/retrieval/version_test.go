@@ -66,6 +66,22 @@ func TestUnitGenerateOracleCPE(t *testing.T) {
 	}
 }
 
+func TestUnitGraalVMJDKVersion(t *testing.T) {
+	testCases := []struct{ assetURL, tagVersion, expected string }{
+		{"https://github.com/graalvm/graalvm-ce-builds/releases/download/graal-25.6.5.1/graalvm-community-jdk-25i6-25.0.5.1_linux-x64_bin.tar.gz", "25.6.5.1", "25.0.5.1"},
+		{"https://github.com/graalvm/graalvm-ce-builds/releases/download/jdk-21.0.2/graalvm-community-jdk-21.0.2_linux-aarch64_bin.tar.gz", "21.0.2", "21.0.2"},
+		{"https://example.com/graalvm.tar.gz", "25.6.5.1", "25.6.5.1"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.assetURL, func(t *testing.T) {
+			if actual := graalVMJDKVersion(tc.assetURL, tc.tagVersion); actual != tc.expected {
+				t.Errorf("graalVMJDKVersion(%q, %q) = %q, want %q", tc.assetURL, tc.tagVersion, actual, tc.expected)
+			}
+		})
+	}
+}
+
 func TestUnitCorrettoVersionToSemver(t *testing.T) {
 	for _, tc := range []struct {
 		name  string

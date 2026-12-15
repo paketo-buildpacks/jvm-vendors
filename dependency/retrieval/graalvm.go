@@ -16,6 +16,7 @@ package main
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/paketo-buildpacks/packit/v2/cargo"
@@ -73,7 +74,7 @@ func generateGraalVM(id string, constraint cargo.ConfigMetadataDependencyConstra
 
 		purl := fmt.Sprintf("pkg:generic/graalvm-jdk@%s?arch=%s", rawVersion, pt.arch)
 
-		cpe := generateOracleCPE(rawVersion)
+		cpe := generateOracleCPE(graalVMJDKVersion(assetURL, rawVersion))
 
 		name := "GraalVM JDK"
 
@@ -109,6 +110,17 @@ func findGraalVMAsset(assets []GitHubAsset, archPattern string) string {
 		}
 	}
 	return ""
+}
+
+var graalVMJDKVersionRE = regexp.MustCompile(`-jdk-(?:\d+i\d+-)?(\d[\d.]*)_linux`)
+
+// graalVMJDKVersion reads the JDK version from the archive name, because a graal- tag is the GraalVM version:
+// graalvm-community-jdk-25i6-25.0.5.1_linux-x64_bin.tar.gz -> 25.0.5.1, where the tag is graal-25.6.5.1
+func graalVMJDKVersion(assetURL, tagVersion string) string {
+	if m := graalVMJDKVersionRE.FindStringSubmatch(assetURL); m != nil {
+		return m[1]
+	}
+	return tagVersion
 }
 
 func extractGraalVMVersion(tagName string) string {
