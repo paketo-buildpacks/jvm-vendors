@@ -192,6 +192,10 @@ func generateBellsoft(id string, constraint cargo.ConfigMetadataDependencyConstr
 		}
 
 		purl := fmt.Sprintf("pkg:generic/liberica/openjdk@%s?arch=%s", fullVersion, pt.arch)
+		if release.Version != "" {
+			// the whole Liberica version, with its patch element and build: 21.0.13.1+5
+			purl = fmt.Sprintf("pkg:generic/liberica/openjdk@%s?arch=%s", release.Version, pt.arch)
+		}
 		if product == "nik" {
 			purl = fmt.Sprintf("pkg:generic/liberica/native-image@%s?arch=%s", fullVersion, pt.arch)
 		}
