@@ -64,6 +64,7 @@ func testJLink(t *testing.T, context spec.G, it spec.S) {
 		exec := &mocks.Executor{}
 		j, err := jvmvendors.NewJLink(ctx.ApplicationPath, exec, args, cl, LaunchContribution, false, log.NewDiscardLogger())
 		Expect(err).NotTo(HaveOccurred())
+		j.JDKLayer = "jdk-some-vendor"
 
 		Expect(j.LayerContributor.ExpectedMetadata.(map[string]any)["cert-dir"]).To(HaveLen(4))
 
@@ -91,7 +92,11 @@ func testJLink(t *testing.T, context spec.G, it spec.S) {
 		err = j.Contribute(&layer)
 		Expect(err).NotTo(HaveOccurred())
 
+		jdkBin := filepath.Join(ctx.Layers.Path, "jdk-some-vendor", "bin")
+		Expect(exec.Calls[0].Arguments[0].(effect.Execution).Command).To(Equal(filepath.Join(jdkBin, "java")))
+
 		e := exec.Calls[1].Arguments[0].(effect.Execution)
+		Expect(e.Command).To(Equal(filepath.Join(jdkBin, "jlink")))
 		Expect(e.Args).To(ContainElement("--add-modules"))
 		Expect(e.Args).To(ContainElement("java.se,java.base"))
 		Expect(e.Args).To(ContainElement("--output"))

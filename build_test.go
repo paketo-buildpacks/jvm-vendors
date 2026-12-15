@@ -91,6 +91,26 @@ func testBuild(t *testing.T, context spec.G, it spec.S) {
 		Expect(contributors[0].Name()).To(Equal("jdk-corretto"))
 	})
 
+	it("points JLink at the JDK layer", func() {
+		t.Setenv("BP_JVM_JLINK_ENABLED", "true")
+		ctx.Plan.Entries = append(ctx.Plan.Entries, libcnb.BuildpackPlanEntry{Name: "jdk"}, libcnb.BuildpackPlanEntry{Name: "jre", Metadata: LaunchContribution})
+		ctx.Buildpack.Metadata["dependencies"] = []map[string]any{
+			{
+				"id":      "jdk-corretto",
+				"version": "11.0.19",
+				"stacks":  []any{"test-stack-id"},
+			},
+		}
+		ctx.StackID = "test-stack-id" //nolint:staticcheck
+
+		contributors, err := jvmvendors.NewBuild(log.NewPaketoLogger(io.Discard)).Build(ctx, &result)
+		Expect(err).NotTo(HaveOccurred())
+
+		Expect(contributors[0].Name()).To(Equal("jdk-corretto"))
+		Expect(contributors[1]).To(BeAssignableToTypeOf(jvmvendors.JLink{}))
+		Expect(contributors[1].(jvmvendors.JLink).JDKLayer).To(Equal(contributors[0].Name()))
+	})
+
 	it("contributes JRE", func() {
 		ctx.Plan.Entries = append(ctx.Plan.Entries, libcnb.BuildpackPlanEntry{Name: "jre", Metadata: LaunchContribution})
 		ctx.Buildpack.API = "0.10"
