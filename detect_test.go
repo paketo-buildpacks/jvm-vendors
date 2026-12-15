@@ -99,7 +99,7 @@ func testDetect(t *testing.T, context spec.G, it spec.S) {
 		Expect(err).To(MatchError("unable to load JVM vendors\nBP_JVM_VENDORS is empty"))
 	})
 
-	it("passes without providing if vendor doesn't match", func() {
+	it("fails if the vendor is unknown", func() {
 		ctx.Buildpack.Metadata = map[string]any{
 			"configurations": []map[string]any{
 				{
@@ -109,6 +109,25 @@ func testDetect(t *testing.T, context spec.G, it spec.S) {
 				{
 					"name":    "BP_JVM_VENDOR",
 					"default": "missing",
+				},
+			},
+		}
+
+		result, err := jvmvendors.Detect(ctx)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(result.Pass).To(BeFalse())
+	})
+
+	it("passes without providing if another buildpack carries the vendor", func() {
+		ctx.Buildpack.Metadata = map[string]any{
+			"configurations": []map[string]any{
+				{
+					"name":    "BP_JVM_VENDORS",
+					"default": "adopt-openjdk,corretto",
+				},
+				{
+					"name":    "BP_JVM_VENDOR",
+					"default": "sap-machine",
 				},
 			},
 		}

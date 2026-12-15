@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strings"
 
 	"github.com/buildpacks/libcnb/v2"
 	"github.com/paketo-buildpacks/libpak/v2"
@@ -54,8 +55,13 @@ func Detect(context libcnb.DetectContext) (libcnb.DetectResult, error) {
 
 	jvmVendor, _ := cr.Resolve("BP_JVM_VENDOR")
 	if jvmVendor != "" && !slices.Contains(jvmVendors, jvmVendor) {
-		// Pass without providing: failing here fails the whole group when this buildpack is required.
-		logger.Bodyf("buildpack does not match requested JVM vendor of [%s], buildpack supports %q: providing no JVM", jvmVendor, jvmVendors)
+		if !slices.Contains(internal.KnownVendors, jvmVendor) {
+			logger.Bodyf("No JVM vendor with '%s' found, no JRE nor JDK is provided in the build resolution. Known vendors: %s",
+				jvmVendor, strings.Join(internal.KnownVendors, ", "))
+			return libcnb.DetectResult{Pass: false}, nil
+		}
+		// Another buildpack may carry this vendor: pass without providing, or a required buildpack fails the group.
+		logger.Bodyf("JVM vendor '%s' is not in this buildpack, which carries %q: it provides no JRE nor JDK", jvmVendor, jvmVendors)
 		return libcnb.DetectResult{Pass: true}, nil
 	}
 
