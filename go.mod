@@ -10,7 +10,7 @@ require (
 	github.com/magiconair/properties v1.19.0
 	github.com/mattn/go-shellwords v1.0.17
 	github.com/miekg/dns v1.1.74
-	github.com/onsi/gomega v1.45.0
+	github.com/onsi/gomega v1.45.1
 	github.com/paketo-buildpacks/libpak/v2 v2.4.0
 	github.com/pavlo-v-chernykh/keystore-go/v4 v4.6.0
 	github.com/sclevine/spec v1.4.0
@@ -28,10 +28,10 @@ require (
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/mitchellh/hashstructure/v2 v2.0.2 // indirect
-	github.com/stretchr/objx v0.8.0 // indirect
+	github.com/stretchr/objx v0.9.0 // indirect
 	github.com/xi2/xz v0.0.0-20171230120015-48954b6210f8 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 )
