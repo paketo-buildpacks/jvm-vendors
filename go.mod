@@ -10,7 +10,7 @@ require (
 	github.com/magiconair/properties v1.19.0
 	github.com/mattn/go-shellwords v1.0.17
 	github.com/miekg/dns v1.1.74
-	github.com/onsi/gomega v1.45.1
+	github.com/onsi/gomega v1.46.0
 	github.com/paketo-buildpacks/libpak/v2 v2.4.0
 	github.com/pavlo-v-chernykh/keystore-go/v4 v4.6.0
 	github.com/sclevine/spec v1.4.0
