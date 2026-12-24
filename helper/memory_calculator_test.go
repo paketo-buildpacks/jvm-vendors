@@ -295,26 +295,36 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 			})
 
 			context("low-profile mode (container < 1G)", func() {
-				it("emits a warning when memory is below threshold", func() {
-					Expect(os.WriteFile(memoryLimitPathV1, strconv.AppendInt([]byte{}, 512*calc.Mebi, 10), 0600)).To(Succeed())
+				context("BPL_LOW_MEMORY_PROFILE_DISABLED=true", func() {
+					it.Before(func() {
+						t.Setenv("BPL_LOW_MEMORY_PROFILE_DISABLED", "true")
+					})
 
-					var logOutput strings.Builder
-					m.Logger = log.NewPaketoLogger(&logOutput)
+					it("keeps the standard settings and does not log the profile", func() {
+						Expect(os.WriteFile(memoryLimitPathV1, strconv.AppendInt([]byte{}, 512*calc.Mebi, 10), 0600)).To(Succeed())
 
-					// Without low-profile scaling, 512M is too small for unscaled defaults, so Execute returns an error.
-					// The warning should still have been emitted before the calculation failed.
-					_, _ = m.Execute()
-					Expect(logOutput.String()).To(ContainSubstring("WARNING: Container memory is below 1G"))
+						var logOutput strings.Builder
+						m.Logger = log.NewPaketoLogger(&logOutput)
+
+						// Unscaled defaults (240M code cache + 250 * 1M stack) exceed 512M.
+						_, err := m.Execute()
+						Expect(err).To(HaveOccurred())
+						Expect(err.Error()).To(ContainSubstring("fixed memory regions require"))
+						Expect(logOutput.String()).NotTo(ContainSubstring("low memory profile"))
+					})
 				})
 
-				it("does not activate low profile by default", func() {
-					Expect(os.WriteFile(memoryLimitPathV1, strconv.AppendInt([]byte{}, 512*calc.Mebi, 10), 0600)).To(Succeed())
+				context("BPL_LOW_MEMORY_PROFILE_DISABLED is not a boolean", func() {
+					it.Before(func() {
+						t.Setenv("BPL_LOW_MEMORY_PROFILE_DISABLED", "maybe")
+					})
 
-					// Without low-profile scaling, unscaled defaults (240M code cache + 250 * 1M stack)
-					// exceed 512M, so the calculator returns an error about fixed regions being too large.
-					_, err := m.Execute()
-					Expect(err).To(HaveOccurred())
-					Expect(err.Error()).To(ContainSubstring("fixed memory regions require"))
+					it("returns an error", func() {
+						Expect(os.WriteFile(memoryLimitPathV1, strconv.AppendInt([]byte{}, 512*calc.Mebi, 10), 0600)).To(Succeed())
+
+						_, err := m.Execute()
+						Expect(err).To(MatchError(ContainSubstring("unable to convert $BPL_LOW_MEMORY_PROFILE_DISABLED=maybe to boolean")))
+					})
 				})
 
 				context("BPL_LOW_MEMORY_PROFILE_DISABLED=false", func() {
@@ -322,7 +332,17 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 						t.Setenv("BPL_LOW_MEMORY_PROFILE_DISABLED", "false")
 					})
 
-					it("emits a warning even when low profile is enabled", func() {
+					it("applies the low memory profile", func() {
+						Expect(os.WriteFile(memoryLimitPathV1, strconv.AppendInt([]byte{}, 512*calc.Mebi, 10), 0600)).To(Succeed())
+
+						result, err := m.Execute()
+						Expect(err).NotTo(HaveOccurred())
+						Expect(result["JAVA_TOOL_OPTIONS"]).To(ContainSubstring("-Xss512K"))
+					})
+				})
+
+				context("by default", func() {
+					it("logs that the low memory profile is applied", func() {
 						Expect(os.WriteFile(memoryLimitPathV1, strconv.AppendInt([]byte{}, 512*calc.Mebi, 10), 0600)).To(Succeed())
 
 						var logOutput strings.Builder
@@ -330,7 +350,20 @@ func testMemoryCalculator(t *testing.T, context spec.G, it spec.S) {
 
 						_, err := m.Execute()
 						Expect(err).NotTo(HaveOccurred())
-						Expect(logOutput.String()).To(ContainSubstring("WARNING: Container memory is below 1G"))
+						Expect(logOutput.String()).To(ContainSubstring("Container memory is below 1G, applying the low memory profile"))
+						Expect(logOutput.String()).NotTo(ContainSubstring("WARNING: Container memory is below 1G"))
+					})
+
+					it("does not apply the profile at 1G", func() {
+						Expect(os.WriteFile(memoryLimitPathV1, strconv.AppendInt([]byte{}, calc.Gibi, 10), 0600)).To(Succeed())
+
+						var logOutput strings.Builder
+						m.Logger = log.NewPaketoLogger(&logOutput)
+
+						result, err := m.Execute()
+						Expect(err).NotTo(HaveOccurred())
+						Expect(result["JAVA_TOOL_OPTIONS"]).To(ContainSubstring("-Xss1M"))
+						Expect(logOutput.String()).NotTo(ContainSubstring("low memory profile"))
 					})
 
 					it("scales stack, threads, and code cache at 512M", func() {

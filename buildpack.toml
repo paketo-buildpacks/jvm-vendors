@@ -96,8 +96,8 @@ api = "0.10"
     name = "BPL_JFR_ARGS"
 
   [[metadata.configurations]]
-    default = "true"
-    description = "disable the low memory profile for containers with less than 1G of memory"
+    default = "false"
+    description = "disable the low memory profile, applied by default to containers with less than 1G of memory"
     launch = true
     name = "BPL_LOW_MEMORY_PROFILE_DISABLED"
 
