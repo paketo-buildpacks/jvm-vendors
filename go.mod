@@ -8,9 +8,9 @@ require (
 	github.com/buildpacks/libcnb/v2 v2.1.0
 	github.com/heroku/color v0.0.6
 	github.com/magiconair/properties v1.19.0
-	github.com/mattn/go-shellwords v1.0.17
+	github.com/mattn/go-shellwords v1.0.18
 	github.com/miekg/dns v1.1.74
-	github.com/onsi/gomega v1.47.2
+	github.com/onsi/gomega v1.47.3
 	github.com/paketo-buildpacks/libpak/v2 v2.4.0
 	github.com/pavlo-v-chernykh/keystore-go/v4 v4.6.0
 	github.com/sclevine/spec v1.4.0
